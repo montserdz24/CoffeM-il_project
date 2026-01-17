@@ -1,0 +1,57 @@
+﻿/* Cambiar color de texto y fondo del título (<h1>) */
+.title {
+    color: white;
+    background-color: darkblue;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+/* Párrafo con id="intro" */
+#intro {
+    font-size: 1.2rem;
+    color: darkgreen;
+    font-weight: bold;
+}
+
+/* Enlace con efecto hover */
+a {
+    color: blue;
+    text-decoration: none;
+}
+
+    a:hover {
+        color: red;
+        text-decoration: underline;
+    }
+
+/* Botón */
+button {
+    background-color: blue;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    margin: 10px 0;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+    button:hover {
+        opacity: 0.9;
+    }
+
+/* Párrafos */
+p {
+    color: #333333;
+}
+
+    p.importante {
+        color: red;
+        font-weight: bold;
+    }
+
+#especial {
+    color: purple;
+    
+}

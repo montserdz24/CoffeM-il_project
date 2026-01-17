@@ -1,0 +1,81 @@
+﻿/* ---------- Estilos generales ---------- */
+h3 {
+    text-align: center;
+    color: darkblue;
+    margin-bottom: 20px;
+}
+
+h4 {
+    margin-top: 30px;
+    color: darkred;
+}
+
+
+/* ---------- Cajas ---------- */
+.caja {
+    width: 150px;
+    height: 100px;
+    margin: 10px;
+    padding: 10px;
+    border: 3px solid black;
+    background-color: lightcoral;
+    color: white;
+    text-align: center;
+    line-height: 100px;
+    border-radius: 10px;
+    display: inline-block; /* para que se muestren en fila */
+    box-sizing: border-box; /* incluye borde y padding en el tamaño total */
+}
+
+    /* Colores distintos para cada caja */
+    .caja:nth-child(1) {
+        background-color: tomato;
+    }
+
+    .caja:nth-child(2) {
+        background-color: seagreen;
+    }
+
+    .caja:nth-child(3) {
+        background-color: royalblue;
+    }
+
+/* ---------- Display ---------- */
+
+/* Bloque */
+.bloque {
+    display: block;
+    width: 200px;
+    background-color: orange;
+    color: black;
+    border: 2px solid brown;
+    padding: 10px;
+    margin: 15px 0;
+}
+
+/* En línea */
+.inline {
+    display: inline;
+    background-color: yellow;
+    color: black;
+    padding: 5px;
+    border: 1px solid goldenrod;
+}
+
+/* ---------- Posicionamiento ---------- */
+.relative {
+    position: relative;
+    background-color: beige;
+    border: 2px solid gray;
+    height: 150px; /* Altura para que se note el espacio */
+    margin-top: 20px;
+    padding: 10px;
+}
+.absolute {
+    position: absolute; /* Se posiciona dentro del contenedor relativo */
+    bottom: 10px; /* Desde abajo 10px */
+    right: 10px; /* Desde la derecha 10px */
+    background-color: #EAFF29; /* Fondo para destacar */
+    border: 1px solid #C67B0C; /* Borde para ver los límites */
+    padding: 5px;
+}

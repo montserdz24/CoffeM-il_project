@@ -1,0 +1,36 @@
+﻿/* Contenedor principal */
+.cards {
+    display: flex;    /*Flexbox: organiza las tarjetas en fila */
+    flex-wrap: wrap; /*Permite que bajen si no caben */
+    gap: 20px;      /*Espacio entre tarjetas */
+    justify-content: center; /* Centra las tarjetas horizontalmente */
+    padding: 20px;
+}
+/* Estilo de cada tarjeta */
+.card {
+    flex: 1; /* Todas ocupan el mismo ancho posible */
+    min-width: 200px; /* Tamaño mínimo para no hacerse demasiado pequeñas */
+    background: #eee; /* Fondo gris claro */
+    border-radius: 10px; /* Bordes redondeados */
+    padding: 30px;
+    text-align: center; /* Centra el texto */
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease;
+}
+
+    /* Efecto al pasar el ratón */
+    .card:hover {
+        transform: scale(1.05);
+    }
+
+/* 📱 Diseño responsivo: pantallas pequeñas */
+@media (max-width: 768px) {
+    .cards {
+        flex-direction: column; /* Cambia a disposición vertical */
+        align-items: center; /* Centra las tarjetas */
+    }
+
+    .card {
+        width: 80%; /* Cada tarjeta ocupa la mayor parte del ancho */
+    }
+}
