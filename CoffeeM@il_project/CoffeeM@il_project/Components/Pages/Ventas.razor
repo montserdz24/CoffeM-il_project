@@ -1,0 +1,90 @@
+﻿@page "/ventas"
+@using CoffeeM_il_project.Data
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext Db
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 style="color: #4E342E; font-weight: 800;">📈 Historial de Ventas</h2>
+        <div class="bg-success text-white p-3 rounded-pill shadow-sm">
+            <span class="fw-bold">Ingresos Totales: $@TotalGeneral.ToString("N2")</span>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm" style="border-radius: 20px; overflow: hidden;">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead style="background-color: #4E342E; color: white;">
+                    <tr>
+                        <th class="ps-4 text-center">ID</th>
+                        <th>Fecha y Hora</th>
+                        <th>Cliente</th>
+                        <th>Dirección de Entrega</th>
+                        <th class="text-center">Método de Pago</th>
+                        <th>Productos</th>
+                        <th class="text-end pe-4">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ListaPedidos == null || !ListaPedidos.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center p-5 text-muted">No hay ventas registradas aún.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var pedido in ListaPedidos)
+                        {
+                            <tr>
+                                <td class="ps-4 text-center fw-bold text-muted">#@pedido.Id</td>
+                                <td class="small">
+                                    <strong>@pedido.Fecha.ToString("dd/MM/yyyy")</strong><br />
+                                    <span class="text-muted">@pedido.Fecha.ToString("HH:mm")</span>
+                                </td>
+                                <td class="fw-bold" style="color: #4E342E;">@pedido.ClienteNombre</td>
+                                <td class="small text-truncate" style="max-width: 200px;" title="@pedido.Direccion">
+                                    @pedido.Direccion
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge rounded-pill @(GetBadgeColor(pedido.MetodoPago))" style="padding: 8px 12px;">
+                                        @pedido.MetodoPago
+                                    </span>
+                                </td>
+                                <td class="small">
+                                    <span class="text-muted">@pedido.ProductosDetalle</span>
+                                </td>
+                                <td class="text-end pe-4 fw-bold text-success" style="font-size: 1.1rem;">
+                                    $@pedido.Total.ToString("N2")
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Pedido> ListaPedidos = new();
+    private decimal TotalGeneral => ListaPedidos.Sum(p => p.Total);
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Traemos la lista directamente de SQL
+        ListaPedidos = await Db.Pedidos.OrderByDescending(p => p.Fecha).ToListAsync();
+    }
+
+    // Lógica para los colores de las etiquetas de pago
+    private string GetBadgeColor(string metodo)
+    {
+        return metodo switch
+        {
+            "Efectivo contra entrega" => "bg-success",
+            "Tarjeta (Terminal física)" => "bg-primary",
+            "Transferencia" => "bg-warning text-dark",
+            _ => "bg-secondary"
+        };
+    }
+}

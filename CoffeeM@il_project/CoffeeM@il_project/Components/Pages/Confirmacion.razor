@@ -1,0 +1,54 @@
+﻿@page "/Confirmacion"
+@using CoffeeM_il_project.Data
+@inject NavigationManager Nav
+@inject UserSession Session
+
+<div class="container mt-5 text-center">
+    <div class="card shadow-lg p-5 border-0 mx-auto" style="border-radius: 25px; max-width: 600px; background-color: #fdfcf0;">
+
+        @* Icono de éxito con animación *@
+        <div class="mb-4">
+            <div class="display-1 text-success animate__animated animate__bounceIn">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+        </div>
+
+        <h2 class="fw-bold" style="color: #4E342E;">¡Pedido Recibido, @Session.Nombre!</h2>
+        <p class="text-muted fs-5">
+            Tu café está en camino. Hemos enviado los detalles a nuestra cocina.
+        </p>
+
+        <hr class="my-4" style="border-top: 2px dashed #4E342E; opacity: 0.2;">
+
+        <div class="text-start bg-white p-4 rounded-3 shadow-sm mb-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-info-circle me-2"></i>Próximos pasos:</h6>
+            <ul class="list-unstyled mb-0 small text-muted">
+                <li class="mb-2">✅ Recibirás una llamada o mensaje para confirmar la salida del repartidor.</li>
+                <li class="mb-2">☕ El tiempo estimado de entrega es de 15 a 30 minutos.</li>
+                <li class="mb-0">📱 Si elegiste transferencia, recuerda enviar el comprobante por WhatsApp.</li>
+            </ul>
+        </div>
+
+        <div class="d-grid gap-2">
+            <button class="btn btn-dark py-3 fw-bold" @onclick='() => Nav.NavigateTo("/")' style="border-radius: 15px;">
+                VOLVER AL INICIO
+            </button>
+            <button class="btn btn-outline-secondary py-2" @onclick='() => Nav.NavigateTo("menu")' style="border-radius: 12px;">
+                PEDIR ALGO MÁS
+            </button>
+        </div>
+
+        <p class="mt-4 small text-muted italic">Gracias por elegir Coffee M@il ☕</p>
+    </div>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        // Seguridad: Si alguien entra aquí sin estar logueado, lo mandamos fuera
+        if (!Session.EstaLogueado)
+        {
+            Nav.NavigateTo("/");
+        }
+    }
+}

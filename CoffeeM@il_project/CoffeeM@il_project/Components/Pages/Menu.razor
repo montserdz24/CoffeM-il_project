@@ -1,0 +1,231 @@
+﻿@page "/menu"
+@using CoffeeM_il_project.Data
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext Db
+@inject CartService Cart
+@inject UserSession Session
+@inject NavigationManager Nav
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4" style="color: #4E342E; font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">
+        Nuestra Selección Premium
+    </h2>
+
+    @* --- NAVEGACIÓN DE CATEGORÍAS --- *@
+    <div class="d-flex justify-content-center mb-5">
+        <div class="btn-group p-1" style="background-color: rgba(78, 52, 46, 0.1); border-radius: 50px;">
+            @foreach (var cat in Categorias)
+            {
+                <button class="btn btn-lg"
+                        @onclick="() => SeleccionarCategoria(cat)"
+                        style="border-radius: 40px; padding: 10px 30px; border: none; font-weight: bold; transition: all 0.3s ease;
+                                       @(categoriaSeleccionada == cat ? "background-color: #4E342E; color: white;" : "color: #4E342E;")">
+                    @cat
+                </button>
+            }
+        </div>
+    </div>
+
+    @* --- GRILLA DE PRODUCTOS --- *@
+    <div class="row">
+        @foreach (var producto in productosSQL.Where(p => p.Categoria == categoriaSeleccionada))
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 25px; overflow: hidden; background: white; opacity: @(producto.Stock <= 0 ? "0.6" : "1")">
+                    <div style="height: 220px; overflow: hidden; position: relative;">
+                        <img src="@producto.Imagen" class="w-100 h-100" style="object-fit: cover; filter: @(producto.Stock <= 0 ? "grayscale(100%)" : "none")" />
+                        @if (producto.Stock <= 0)
+                        {
+                            <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.5rem;">
+                                AGOTADO
+                            </div>
+                        }
+                    </div>
+                    <div class="card-body text-center d-flex flex-column p-4">
+                        <h5 style="color: #4E342E; font-weight: bold; font-size: 1.3rem;">@producto.Nombre</h5>
+                        <p class="text-muted small flex-grow-1">@producto.Descripcion</p>
+
+                        <p class="fw-bold fs-5" style="color: #4E342E;">$@producto.Precio.ToString("N2")</p>
+
+                        @if (Session.Rol == "Admin")
+                        {
+                            <p class="small fw-bold @(producto.Stock < 5 ? "text-danger" : "text-success")">
+                                Stock Actual: @producto.Stock
+                            </p>
+                        }
+
+                        <div class="mt-3">
+                            @if (Session.Rol == "Admin")
+                            {
+                                <button class="btn btn-outline-dark w-100 shadow-sm" @onclick='() => Nav.NavigateTo("inventario")'
+                                        style="border-radius: 15px; border: 2px solid #4E342E; color: #4E342E; font-weight: bold;">
+                                    ⚙️ GESTIONAR STOCK
+                                </button>
+                            }
+                            else
+                            {
+                                @* CAMBIO AQUÍ: El botón cambia de color y texto si no hay sesión *@
+                                <button class="btn w-100 shadow-sm" @onclick="() => AbrirPersonalizacion(producto)"
+                                        disabled="@(producto.Stock <= 0)"
+                                        style="border-radius: 15px; border: none; color: white; transition: 0.3s;
+                                                       background-color: @(Session.EstaLogueado ? "#4E342E" : "#6c757d");">
+
+                                    @if (producto.Stock <= 0)
+                                    {
+                                        <span>No disponible</span>
+                                    }
+                                    else if (!Session.EstaLogueado)
+                                    {
+                                        <span>Inicia sesión para pedir</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Agregar al pedido</span>
+                                    }
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@* EL MODAL SE MANTIENE IGUAL *@
+@if (mostrarModal && productoSeleccionado != null)
+{
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal fade show d-block" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 30px; background-color: #fdfcf0;">
+                <div class="modal-body p-0">
+                    <div style="height: 180px; position: relative;">
+                        <img src="@productoSeleccionado.Imagen" class="w-100 h-100" style="object-fit: cover; border-radius: 30px 30px 0 0;" />
+                        <button type="button" class="btn-close" @onclick="CerrarModal" style="position: absolute; top: 20px; right: 20px; background-color: white; border-radius: 50%; padding: 10px;"></button>
+                    </div>
+
+                    <div class="p-4">
+                        <h4 class="text-center mb-1" style="color: #4E342E; font-weight: 800;">@productoSeleccionado.Nombre</h4>
+
+                        @if (esBebida)
+                        {
+                            <label class="fw-bold mb-2 small mt-3" style="color: #4E342E;">Tamaño:</label>
+                            <div class="d-flex gap-2 mb-3">
+                                <button class="btn btn-sm flex-fill py-2 @(tamanoSel == "Chico" ? "btn-dark" : "btn-outline-secondary")" @onclick='() => tamanoSel = "Chico"'>Chico</button>
+                                <button class="btn btn-sm flex-fill py-2 @(tamanoSel == "Mediano" ? "btn-dark" : "btn-outline-secondary")" @onclick='() => tamanoSel = "Mediano"'>Mediano</button>
+                                <button class="btn btn-sm flex-fill py-2 @(tamanoSel == "Grande" ? "btn-dark" : "btn-outline-secondary")" @onclick='() => tamanoSel = "Grande"'>Grande</button>
+                            </div>
+
+                            @if (llevaLeche)
+                            {
+                                <label class="fw-bold mb-2 small" style="color: #4E342E;">Leche:</label>
+                                <div class="row g-2 mb-3">
+                                    @foreach (var l in OpcionesLeche)
+                                    {
+                                        <div class="col-4">
+                                            <button class="btn btn-sm w-100 @(lecheSel == l ? "btn-dark" : "btn-outline-secondary")" @onclick="() => lecheSel = l">@l</button>
+                                        </div>
+                                    }
+                                </div>
+                            }
+
+                            <label class="fw-bold mb-2 small" style="color: #4E342E;">Endulzante:</label>
+                            <div class="row g-2 mb-3">
+                                @foreach (var az in OpcionesEndulzante)
+                                {
+                                    <div class="col-4">
+                                        <button class="btn btn-sm w-100 @(azucarSel == az ? "btn-dark" : "btn-outline-secondary")" @onclick="() => azucarSel = az">@az</button>
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        <div class="d-flex justify-content-center align-items-center mb-4 mt-4">
+                            <button class="btn btn-outline-dark rounded-circle" @onclick="() => { if (cantidad > 1) cantidad--; }">-</button>
+                            <span class="mx-4 fw-bold fs-4">@cantidad</span>
+                            <button class="btn btn-outline-dark rounded-circle" @onclick="() => { if (cantidad < productoSeleccionado.Stock) cantidad++; }">+</button>
+                        </div>
+
+                        <button class="btn btn-dark w-100 py-3 shadow-sm" @onclick="ConfirmarPedido"
+                                style="border-radius: 15px; font-weight: 700; background-color: #4E342E; border: none; color: white;">
+                            Confirmar ($@((productoSeleccionado.Precio * cantidad).ToString("N2")))
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private string categoriaSeleccionada = "Bebidas Frías";
+    private List<string> Categorias = new() { "Bebidas Frías", "Bebidas Calientes", "Comida", "Postres" };
+    private List<string> OpcionesLeche = new() { "Entera", "Deslacto", "Almendra", "Soya", "Coco" };
+    private List<string> OpcionesEndulzante = new() { "Sin Azúcar", "Refinada", "Moscabada", "Splenda", "Stevia" };
+
+    private string tamanoSel = "Mediano";
+    private string azucarSel = "Sin Azúcar";
+    private string lecheSel = "Entera";
+    private bool mostrarModal = false;
+    private int cantidad = 1;
+
+    private CatalogoProductos? productoSeleccionado;
+    private List<CatalogoProductos> productosSQL = new();
+
+    private bool esBebida => productoSeleccionado?.Categoria.Contains("Bebidas") ?? false;
+    private bool llevaLeche => productoSeleccionado != null &&
+        (productoSeleccionado.Nombre.ToLower().Contains("frappé") || productoSeleccionado.Nombre.ToLower().Contains("capuchino") ||
+         productoSeleccionado.Nombre.ToLower().Contains("latte") || productoSeleccionado.Nombre.ToLower().Contains("moka"));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarProductos();
+        Session.OnChange += StateHasChanged;
+    }
+
+    private async Task CargarProductos() => productosSQL = await Db.CatalogoProductos.ToListAsync();
+    private void SeleccionarCategoria(string nuevaCat) => categoriaSeleccionada = nuevaCat;
+
+    // CAMBIO CLAVE: Validación de sesión antes de abrir el modal
+    private void AbrirPersonalizacion(CatalogoProductos producto)
+    {
+        if (!Session.EstaLogueado)
+        {
+            Nav.NavigateTo("login");
+            return;
+        }
+
+        productoSeleccionado = producto;
+        cantidad = 1;
+        mostrarModal = true;
+    }
+
+    private void CerrarModal() => mostrarModal = false;
+
+    private async Task ConfirmarPedido()
+    {
+        if (productoSeleccionado != null && productoSeleccionado.Stock >= cantidad)
+        {
+            Cart.AgregarProducto(productoSeleccionado, cantidad);
+
+            var nuevoItem = new Producto
+            {
+                Nombre = productoSeleccionado.Nombre,
+                Precio = productoSeleccionado.Precio * cantidad,
+                Cantidad = cantidad,
+                Tamaño = esBebida ? tamanoSel : "N/A",
+                Endulzante = esBebida ? azucarSel : "N/A",
+                TipoLeche = llevaLeche ? lecheSel : null
+            };
+            Db.Productos.Add(nuevoItem);
+
+            var prodDb = await Db.CatalogoProductos.FindAsync(productoSeleccionado.Id);
+            if (prodDb != null) prodDb.Stock -= cantidad;
+
+            await Db.SaveChangesAsync();
+            await CargarProductos();
+            mostrarModal = false;
+        }
+    }
+}

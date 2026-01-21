@@ -1,0 +1,38 @@
+﻿<div class="auth-overlay">
+    <div class="auth-card">
+        <button class="btn-close-auth" @onclick="OnClose">×</button>
+        <div class="auth-header text-center">
+            <i class="bi bi-person-circle display-4 text-success"></i>
+            <h2 class="fw-bold mt-2">Acceso Coffee Lover</h2>
+            <p class="text-muted">Debes estar identificado para realizar pedidos.</p>
+        </div>
+
+        <div class="auth-body mt-4">
+            <div class="mb-3">
+                <input type="email" placeholder="Correo electrónico" class="auth-input form-control" />
+            </div>
+            <div class="mb-3">
+                <input type="password" placeholder="Contraseña" class="auth-input form-control" />
+            </div>
+
+            <button class="btn-auth-primary w-100 mb-3" @onclick="OnLogin">
+                Iniciar Sesión y Pedir
+            </button>
+
+            <div class="d-flex align-items-center my-3">
+                <hr class="flex-grow-1">
+                <span class="mx-2 text-muted small">o</span>
+                <hr class="flex-grow-1">
+            </div>
+
+            <button class="btn btn-outline-dark w-100 rounded-pill fw-bold">
+                Crear cuenta nueva
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback OnLogin { get; set; }
+}

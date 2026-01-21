@@ -1,7 +1,73 @@
 ﻿@page "/"
+@rendermode InteractiveServer
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Inicio - Coffee M@il</PageTitle>
 
-<h1>Hello, world!</h1>
+@* --- CARRUSEL DE IMPACTO --- *@
+<div id="myCarousel" class="carousel slide carousel-fade mb-5" data-bs-ride="carousel" data-bs-interval="3000">
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#myCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+        <button type="button" data-bs-target="#myCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+        <button type="button" data-bs-target="#myCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+    </div>
 
-Welcome to your new app.
+    <div class="carousel-inner">
+        @* Slide 1: Bienvenida *@
+        <div class="carousel-item active">
+            <div class="overlay-image" style="background-image: url('https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=1887&auto=format&fit=crop');"></div>
+            <div class="container">
+                <div class="carousel-caption glass-caption text-start">
+                    <h1 class="display-title">El Aroma del Éxito.</h1>
+                    <p class="subtitle-text">Disfruta del tostado artesanal que acompaña tus mañanas de trabajo.</p>
+                    <p><a class="btn-delivery-lg" href="menu">Pedir Delivery</a></p>
+                </div>
+            </div>
+        </div>
+
+        @* Slide 2: Delivery *@
+        <div class="carousel-item">
+            <div class="overlay-image" style="background-image: url('https://images.unsplash.com/photo-1511920170033-f8396924c348?q=80&w=1887&auto=format&fit=crop');"></div>
+            <div class="container">
+                <div class="carousel-caption glass-caption">
+                    <h1 class="display-title">Directo a tu oficina.</h1>
+                    <p class="subtitle-text">Tu café favorito, donde sea que estés, con la rapidez de un clic.</p>
+                    <p><a class="btn-delivery-lg" href="menu">Explorar Menú</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#myCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#myCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    </button>
+</div>
+
+@* --- SECCIÓN DE MARKETING (CÍRCULOS) --- *@
+<div class="container marketing mt-5">
+    <div class="row text-center">
+        <div class="col-lg-4">
+            <div class="marketing-circle">
+                <i class="bi bi-cup-hot-fill"></i>
+            </div>
+            <h2 class="fw-bold mt-3">Calidad</h2>
+            <p>Granos seleccionados de fincas sostenibles con tostado diario.</p>
+        </div>
+        <div class="col-lg-4">
+            <div class="marketing-circle bg-verde">
+                <i class="bi bi-truck"></i>
+            </div>
+            <h2 class="fw-bold mt-3">Envío</h2>
+            <p>Logística optimizada para que tu café llegue siempre caliente.</p>
+        </div>
+        <div class="col-lg-4">
+            <div class="marketing-circle">
+                <i class="bi bi-shield-lock-fill"></i>
+            </div>
+            <h2 class="fw-bold mt-3">Pago Seguro</h2>
+            <p>Tus datos están protegidos. Paga con tarjeta o transferencia.</p>
+        </div>
+    </div>
+</div>

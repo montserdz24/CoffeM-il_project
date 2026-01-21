@@ -1,30 +1,100 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">CoffeeM@il_project</a>
+﻿@using CoffeeM_il_project.Data
+@inject CartService Cart
+@inject UserSession Session
+@inject NavigationManager Nav
+@implements IDisposable
+
+<div class="navbar-custom">
+    @* --- SECCIÓN IZQUIERDA: LOGO --- *@
+    <div class="brand-container">
+        <img src="images/coffee.jpg" class="logo-custom" alt="Logo" />
+        <span class="brand-text">Coffee M@il</span>
+    </div>
+
+    @* --- SECCIÓN CENTRAL: NAVEGACIÓN --- *@
+    <nav class="nav-links-custom">
+        <NavLink class="nav-link-item" href="" Match="NavLinkMatch.All">INICIO</NavLink>
+        <NavLink class="nav-link-item" href="menu">DELIVERY</NavLink>
+
+        @* Solo clientes ven sus compras *@
+        @if (Session.EstaLogueado && Session.Rol != "Admin")
+        {
+            <NavLink class="nav-link-item" href="mis-pedidos">MIS COMPRAS</NavLink>
+        }
+
+        @* Solo Administradores ven gestión *@
+        @if (Session.EstaLogueado && Session.Rol == "Admin")
+        {
+            <NavLink class="nav-link-item text-warning fw-bold" href="inventario">ADMIN</NavLink>
+            <NavLink class="nav-link-item text-warning fw-bold" href="ventas">VENTAS</NavLink>
+        }
+
+        @* Carrito: Visible para todos excepto el Admin *@
+        @if (Session.Rol != "Admin")
+        {
+            <NavLink class="nav-link-item position-relative ms-3" href="checkout">
+                🛒
+                @if (Cart.ConteoProductos > 0)
+                {
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                          style="font-size: 0.65rem; padding: 0.35em 0.6em;">
+                        @Cart.ConteoProductos
+                    </span>
+                }
+            </NavLink>
+        }
+    </nav>
+
+    @* --- SECCIÓN DERECHA: REDES Y USUARIO --- *@
+    <div class="user-actions d-flex align-items-center">
+
+        @* REDES SOCIALES (Tu número de QRO integrado) *@
+        <div class="me-3 border-end pe-3 d-none d-md-flex">
+            <a href="https://wa.me/524426110075" target="_blank" class="text-white mx-2" title="WhatsApp">
+                <i class="bi bi-whatsapp"></i>
+            </a>
+            
+        </div>
+
+        @if (!Session.EstaLogueado)
+        {
+            <button class="btn-login" @onclick='() => Nav.NavigateTo("login")'>Iniciar sesión</button>
+        }
+        else
+        {
+            <div class="d-flex align-items-center">
+                <span class="text-white me-3 small">
+                    <i class="bi bi-person-circle me-1"></i>
+                    Hola, <strong>@RecortarNombre(Session.Nombre)</strong>
+                </span>
+                <button class="btn btn-sm btn-outline-danger" style="border-radius: 8px;" @onclick="CerrarSesion">Salir</button>
+            </div>
+        }
     </div>
 </div>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+@code {
+    protected override void OnInitialized()
+    {
+        Cart.OnChange += StateHasChanged;
+        Session.OnChange += StateHasChanged;
+    }
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
+    private void CerrarSesion()
+    {
+        Session.Logout();
+        Nav.NavigateTo("/");
+    }
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
-        </div>
+    private string RecortarNombre(string? nombre)
+    {
+        if (string.IsNullOrEmpty(nombre)) return "Usuario";
+        return nombre.Length > 12 ? nombre.Substring(0, 10) + ".." : nombre;
+    }
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
-        </div>
-    </nav>
-</div>
-
+    public void Dispose()
+    {
+        Cart.OnChange -= StateHasChanged;
+        Session.OnChange -= StateHasChanged;
+    }
+}

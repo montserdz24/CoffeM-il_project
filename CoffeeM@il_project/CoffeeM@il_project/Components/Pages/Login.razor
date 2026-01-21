@@ -1,0 +1,196 @@
+﻿@page "/login"
+@using CoffeeM_il_project.Data
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext Db
+@inject NavigationManager Nav
+@inject UserSession Session
+
+<div class="login-container">
+    <div class="login-card shadow-lg">
+        <div class="login-header">
+            <img src="images/coffee.jpg" class="login-logo" alt="Logo" />
+            <h3 class="fw-bold mt-3">¡Bienvenido de nuevo!</h3>
+            <p class="text-muted">Ingresa tus credenciales para continuar</p>
+        </div>
+
+        <div class="login-body">
+            <div @onkeydown="@HandleKeyDown">
+                @* Campo: Correo *@
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Correo Electrónico</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
+                        <input type="email"
+                               class="form-control"
+                               @bind="correo"
+                               placeholder="ejemplo@coffee.com"
+                               autocomplete="username" />
+                    </div>
+                </div>
+
+                @* Campo: Contraseña *@
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Contraseña</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
+                        <input type="password"
+                               class="form-control"
+                               @bind="password"
+                               placeholder="••••••••"
+                               autocomplete="current-password" />
+                    </div>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger py-2 mb-3 text-center small">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> @errorMessage
+                </div>
+            }
+
+            <button class="btn btn-login-submit w-100 py-2 fw-bold" @onclick="VerificarUsuario" disabled="@isProcessing">
+                @if (isProcessing)
+                {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    <span>PROCESANDO...</span>
+                }
+                else
+                {
+                    <span>INICIAR SESIÓN</span>
+                }
+            </button>
+        </div>
+
+        <div class="login-footer text-center mt-4">
+            <p class="small">
+                ¿No tienes cuenta?
+                <button class="btn btn-link p-0 fw-bold text-coffee" @onclick='() => Nav.NavigateTo("registro")' style="text-decoration: none;">
+                    Únete ahora
+                </button>
+            </p>
+            <button class="btn btn-link btn-sm text-muted" @onclick='() => Nav.NavigateTo("/")'>Volver al inicio</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .login-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #fdfcf0;
+    }
+
+    .login-card {
+        background: white;
+        padding: 2.5rem;
+        border-radius: 30px;
+        width: 100%;
+        max-width: 450px;
+        border: none;
+    }
+
+    .login-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .login-logo {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #4E342E;
+    }
+
+    .login-header h3 {
+        color: #4E342E;
+    }
+
+    .text-coffee {
+        color: #4E342E;
+    }
+
+    .btn-login-submit {
+        background-color: #4E342E;
+        color: white;
+        border-radius: 12px;
+        transition: 0.3s;
+        border: none;
+    }
+
+        .btn-login-submit:hover {
+            background-color: #3e2723;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 52, 46, 0.3);
+        }
+
+    .form-control:focus {
+        border-color: #4E342E;
+        box-shadow: 0 0 0 0.25rem rgba(78, 52, 46, 0.1);
+    }
+</style>
+
+@code {
+    private string correo = "";
+    private string password = "";
+    private string errorMessage = "";
+    private bool isProcessing = false;
+
+    protected override void OnInitialized()
+    {
+        // Redirigir si ya está logueado
+        if (Session.EstaLogueado) Nav.NavigateTo("menu");
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await VerificarUsuario();
+    }
+
+    private async Task VerificarUsuario()
+    {
+        if (string.IsNullOrWhiteSpace(correo) || string.IsNullOrWhiteSpace(password))
+        {
+            errorMessage = "Por favor, completa todos los campos.";
+            return;
+        }
+
+        isProcessing = true;
+        errorMessage = "";
+
+        try
+        {
+            // Búsqueda en la base de datos
+            var user = await Db.Usuarios
+                .FirstOrDefaultAsync(u => u.Correo == correo && u.Password == password);
+
+            if (user != null)
+            {
+                // Si el nombre es NULL en la BD, usamos el correo como nombre temporal
+                string nombreParaMostrar = !string.IsNullOrEmpty(user.Nombre) ? user.Nombre : user.Correo;
+
+                // Guardamos en la sesión: Nombre, Email y Rol
+                Session.Login(nombreParaMostrar, user.Correo, user.Rol);
+
+                // Navegamos al menú
+                Nav.NavigateTo("menu");
+            }
+            else
+            {
+                errorMessage = "Correo o contraseña incorrectos.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Error al conectar con la base de datos.";
+            Console.WriteLine(ex.Message);
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+}
