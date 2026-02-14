@@ -4,17 +4,23 @@
 
 namespace CoffeeMil_project.Migrations
 {
-    /// <inheritdoc />
+    /// <summary>
+    /// Evolución del esquema: Incorporación de atributos de personalización para productos.
+    /// </summary>
     public partial class ActualizarCamposBebida : Migration
     {
-        /// <inheritdoc />
+        /// <summary>
+        /// Operación UP: Modificaciones aplicadas a la tabla 'Productos'.
+        /// </summary>
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            // Renombrado semántico: 'Stock' cambia a 'Cantidad' para alinearse con el modelo de pedido
             migrationBuilder.RenameColumn(
                 name: "Stock",
                 table: "Productos",
                 newName: "Cantidad");
 
+            // Inserción de columna para el nivel de azúcar o tipo de endulzante
             migrationBuilder.AddColumn<string>(
                 name: "Endulzante",
                 table: "Productos",
@@ -22,6 +28,7 @@ namespace CoffeeMil_project.Migrations
                 nullable: false,
                 defaultValue: "");
 
+            // Inserción de columna para la capacidad o volumen (Chico, Mediano, Grande)
             migrationBuilder.AddColumn<string>(
                 name: "Tamaño",
                 table: "Productos",
@@ -29,6 +36,7 @@ namespace CoffeeMil_project.Migrations
                 nullable: false,
                 defaultValue: "");
 
+            // Inserción de columna opcional para variantes lácteas (Soya, Almendra, etc.)
             migrationBuilder.AddColumn<string>(
                 name: "TipoLeche",
                 table: "Productos",
@@ -36,9 +44,12 @@ namespace CoffeeMil_project.Migrations
                 nullable: true);
         }
 
-        /// <inheritdoc />
+        /// <summary>
+        /// Operación DOWN: Reversión de los cambios para restaurar el esquema original.
+        /// </summary>
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            // Eliminación de los nuevos atributos de personalización
             migrationBuilder.DropColumn(
                 name: "Endulzante",
                 table: "Productos");
@@ -51,6 +62,7 @@ namespace CoffeeMil_project.Migrations
                 name: "TipoLeche",
                 table: "Productos");
 
+            // Restauración del nombre original de la columna de inventario
             migrationBuilder.RenameColumn(
                 name: "Cantidad",
                 table: "Productos",

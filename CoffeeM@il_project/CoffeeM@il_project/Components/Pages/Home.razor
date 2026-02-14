@@ -1,73 +1,172 @@
 ﻿@page "/"
+@* MODO DE RENDERIZADO: InteractiveServer permite el funcionamiento de componentes de Bootstrap como el Carrusel *@
 @rendermode InteractiveServer
 
 <PageTitle>Inicio - Coffee M@il</PageTitle>
 
-@* --- CARRUSEL DE IMPACTO --- *@
-<div id="myCarousel" class="carousel slide carousel-fade mb-5" data-bs-ride="carousel" data-bs-interval="3000">
+@* ========================================================= *@
+@* SECCIÓN 1: HERO / LANDING (BANNER PRINCIPAL)              *@
+@* Implementación de Carrusel dinámico con transiciones fade *@
+@* ========================================================= *@
+<div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
+    @* Indicadores de paginación inferior *@
     <div class="carousel-indicators">
-        <button type="button" data-bs-target="#myCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-        <button type="button" data-bs-target="#myCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
-        <button type="button" data-bs-target="#myCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
     </div>
 
     <div class="carousel-inner">
-        @* Slide 1: Bienvenida *@
+        @* Diapositiva 01: Enfoque en Calidad Artesanal *@
         <div class="carousel-item active">
-            <div class="overlay-image" style="background-image: url('https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=1887&auto=format&fit=crop');"></div>
-            <div class="container">
-                <div class="carousel-caption glass-caption text-start">
-                    <h1 class="display-title">El Aroma del Éxito.</h1>
-                    <p class="subtitle-text">Disfruta del tostado artesanal que acompaña tus mañanas de trabajo.</p>
-                    <p><a class="btn-delivery-lg" href="menu">Pedir Delivery</a></p>
+            <div class="hero-image" style="background-image: url('https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=2071&auto=format&fit=crop');">
+                <div class="hero-overlay"></div>
+            </div>
+            <div class="carousel-caption hero-content text-start">
+                <h1 class="display-title">El Aroma del Éxito.</h1>
+                <p class="hero-subtitle">Disfruta del tostado artesanal que acompaña tus mañanas de trabajo.</p>
+                <div class="mt-4">
+                    <a href="menu" class="btn-cta">PEDIR DELIVERY</a>
                 </div>
             </div>
         </div>
 
-        @* Slide 2: Delivery *@
+        @* Diapositiva 02: Enfoque en Logística a Oficinas *@
         <div class="carousel-item">
-            <div class="overlay-image" style="background-image: url('https://images.unsplash.com/photo-1511920170033-f8396924c348?q=80&w=1887&auto=format&fit=crop');"></div>
-            <div class="container">
-                <div class="carousel-caption glass-caption">
-                    <h1 class="display-title">Directo a tu oficina.</h1>
-                    <p class="subtitle-text">Tu café favorito, donde sea que estés, con la rapidez de un clic.</p>
-                    <p><a class="btn-delivery-lg" href="menu">Explorar Menú</a></p>
+            <div class="hero-image" style="background-image: url('https://img.freepik.com/foto-gratis/primer-plano-camarera-sirviendo-cafe-pareja-cafe_637285-9104.jpg');">
+                <div class="hero-overlay"></div>
+            </div>
+            <div class="carousel-caption hero-content text-start">
+                <h1 class="display-title">Directo a tu Oficina.</h1>
+                <p class="hero-subtitle">Tu café favorito y snacks, calientes y listos, con la rapidez de un clic.</p>
+                <div class="mt-4">
+                    <a href="menu" class="btn-cta">EXPLORAR MENÚ</a>
                 </div>
             </div>
         </div>
     </div>
-
-    <button class="carousel-control-prev" type="button" data-bs-target="#myCarousel" data-bs-slide="prev">
-        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-    </button>
-    <button class="carousel-control-next" type="button" data-bs-target="#myCarousel" data-bs-slide="next">
-        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-    </button>
 </div>
 
-@* --- SECCIÓN DE MARKETING (CÍRCULOS) --- *@
-<div class="container marketing mt-5">
-    <div class="row text-center">
-        <div class="col-lg-4">
-            <div class="marketing-circle">
-                <i class="bi bi-cup-hot-fill"></i>
+@* ========================================================= *@
+@* SECCIÓN 2: PROPUESTA DE VALOR (MARKETING)                 *@
+@* Bloque informativo sobre beneficios competitivos del negocio *@
+@* ========================================================= *@
+<div class="marketing-section">
+    <div class="container">
+        <div class="row text-center">
+            @* Beneficio: Producto *@
+            <div class="col-lg-4">
+                <div class="marketing-circle"><i class="bi bi-cup-hot-fill"></i></div>
+                <h2 class="fw-bold mt-3 text-dark">Calidad Premium</h2>
+                <p class="text-muted">Granos seleccionados con tostado diario.</p>
             </div>
-            <h2 class="fw-bold mt-3">Calidad</h2>
-            <p>Granos seleccionados de fincas sostenibles con tostado diario.</p>
-        </div>
-        <div class="col-lg-4">
-            <div class="marketing-circle bg-verde">
-                <i class="bi bi-truck"></i>
+            @* Beneficio: Logística *@
+            <div class="col-lg-4">
+                <div class="marketing-circle" style="background-color: var(--verde-premium);"><i class="bi bi-truck"></i></div>
+                <h2 class="fw-bold mt-3 text-dark">Envío Rápido</h2>
+                <p class="text-muted">Logística optimizada: siempre caliente.</p>
             </div>
-            <h2 class="fw-bold mt-3">Envío</h2>
-            <p>Logística optimizada para que tu café llegue siempre caliente.</p>
-        </div>
-        <div class="col-lg-4">
-            <div class="marketing-circle">
-                <i class="bi bi-shield-lock-fill"></i>
+            @* Beneficio: Seguridad *@
+            <div class="col-lg-4">
+                <div class="marketing-circle"><i class="bi bi-shield-lock-fill"></i></div>
+                <h2 class="fw-bold mt-3 text-dark">Pago Seguro</h2>
+                <p class="text-muted">Protegemos tus datos y transacciones.</p>
             </div>
-            <h2 class="fw-bold mt-3">Pago Seguro</h2>
-            <p>Tus datos están protegidos. Paga con tarjeta o transferencia.</p>
         </div>
     </div>
 </div>
+
+@* ========================================================= *@
+@* SECCIÓN 3: PRODUCTOS DESTACADOS (SHOWCASE)                *@
+@* Muestra de productos top mediante tarjetas con hover effects *@
+@* ========================================================= *@
+<section class="destacados-section" id="favoritos">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Nuestros Favoritos</h2>
+            <p class="section-subtitle">Lo que nuestros clientes piden una y otra vez.</p>
+        </div>
+
+        <div class="row g-4">
+            @* Ítem Destacado 1 *@
+            <div class="col-md-4">
+                <div class="product-card">
+                    <div class="img-wrapper">
+                        <img src="images/bebidasC/CafeCapu.png" class="product-img" alt="Cappuccino">
+                    </div>
+                    <div class="product-body">
+                        <h5 class="fw-bold text-dark">Cappuccino Art</h5>
+                        <p class="text-muted small">Espuma perfecta con un toque de cacao.</p>
+                        <span class="price">$55.00</span>
+                    </div>
+                </div>
+            </div>
+
+            @* Ítem Destacado 2: Incluye distintivo de popularidad (Badge) *@
+            <div class="col-md-4">
+                <div class="product-card">
+                    <div class="img-wrapper">
+                        <img src="images/Menu/PizzaP.png" class="product-img" alt="Pizza Peperoni">
+                        <span class="badge-new">Top Ventas</span>
+                    </div>
+                    <div class="product-body">
+                        <h5 class="fw-bold text-dark">Pizza Pepperoni</h5>
+                        <p class="text-muted small">Queso mozzarella y pepperoni crujiente.</p>
+                        <span class="price">$120.00</span>
+                    </div>
+                </div>
+            </div>
+
+            @* Ítem Destacado 3 *@
+            <div class="col-md-4">
+                <div class="product-card">
+                    <div class="img-wrapper">
+                        <img src="images/Postres/Flan.png" class="product-img" alt="Flan">
+                    </div>
+                    <div class="product-body">
+                        <h5 class="fw-bold text-dark">Flan Napolitano</h5>
+                        <p class="text-muted small">La receta clásica de la abuela.</p>
+                        <span class="price">$45.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="menu" class="btn-ver-menu">VER MENÚ COMPLETO</a>
+        </div>
+    </div>
+</section>
+
+@* ========================================================= *@
+@* SECCIÓN 4: UBICACIÓN Y CONTACTO (GEOLOCALIZACIÓN)         *@
+@* Integración de mapa de terceros y datos de atención directa *@
+@* ========================================================= *@
+<section class="py-5" style="background-color: var(--fondo-latte);">
+    <div class="container">
+        <div class="row g-5 align-items-center">
+            @* Datos de contacto directo *@
+            <div class="col-lg-5">
+                <h2 class="display-6 fw-bold mb-4" style="color: var(--cafe-oscuro);">Ven por tu café</h2>
+                <ul class="list-unstyled fs-5">
+                    <li class="mb-3"><i class="bi bi-geo-alt-fill text-danger me-2"></i> Calle del Café #123</li>
+                    <li class="mb-3"><i class="bi bi-whatsapp text-success me-2"></i> +52 442 611 0075</li>
+                    <li class="mb-4"><i class="bi bi-clock-fill text-warning me-2"></i> Lun - Vie: 7am - 9pm</li>
+                </ul>
+                <a href="https://wa.me/524426110075" target="_blank" class="btn-whatsapp-footer w-100 justify-content-center">
+                    <i class="bi bi-whatsapp me-2"></i> PEDIR POR WHATSAPP
+                </a>
+            </div>
+            @* Contenedor de visualización cartográfica *@
+            <div class="col-lg-7 d-flex justify-content-center">
+                <div class="map-card">
+                    <iframe class="map-iframe"
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3734.9184497672!2d-100.395754!3d20.590509!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjDCsDM1JzI1LjgiTiAxMDDCsDIzJzQ0LjciVw!5e0!3m2!1ses!2smx!4v1700000000000!5m2!1ses!2smx"
+                            allowfullscreen=""
+                            loading="lazy"
+                            referpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

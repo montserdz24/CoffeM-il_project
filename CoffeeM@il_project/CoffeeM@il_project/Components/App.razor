@@ -1,35 +1,47 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
-    @* CSS de Bootstrap Local *@
+
+    @* --- SECCIÓN 1: RECURSOS EXTERNOS Y ESTILOS --- *@
+
+    @* Librería Bootstrap: Proporciona el sistema de rejillas (grid) y componentes básicos de diseño *@
     <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
-    @* Iconos de Bootstrap *@
+
+    @* Bootstrap Icons: Librería de iconos vectoriales para botones y menús de la aplicación *@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-    @* estilos personalizados *@
+
+    @* Estilos personalizados: Contiene los colores (café, verde premium) y fuentes de Coffee M@il *@
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["CoffeeM@il_project.styles.css"]" />
-   
-    
+
+    @* SECCIÓN: METADATOS Y CABECERAS DINÁMICAS *@
     <ImportMap />
     <link rel="icon" type="image/png" href="favicon.png" />
+
+    @* HeadOutlet: Permite que cada página (como Home o Login) cambie el título de la pestaña del navegador *@
+    @* Se define como InteractiveServer para permitir cambios en tiempo real *@
     <HeadOutlet @rendermode="InteractiveServer" />
-   
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-
-
 </head>
 
 <body>
-    @* Aquí también debe ser Interactivo *@
+    @* --- SECCIÓN 2: PUNTO DE ENTRADA DE LA APLICACIÓN --- *@
+
+    @* Routes: Es el componente que decide qué página mostrar basándose en la URL actual *@
+    @* IMPORTANTE: Se configura en modo Interactivo para que los botones y el carrito funcionen en toda la app *@
     <Routes @rendermode="InteractiveServer" />
+
+    @* --- SECCIÓN 3: MOTORES DE FUNCIONAMIENTO (SCRIPTS) --- *@
+
+    @* Bootstrap JS: Habilita el funcionamiento de componentes como el Carrusel y los Modales *@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    @* Blazor Web JS: Es el motor principal que conecta tu código de C# con el navegador *@
     <script src="_framework/blazor.web.js"></script>
-    
+
 </body>
 
 </html>

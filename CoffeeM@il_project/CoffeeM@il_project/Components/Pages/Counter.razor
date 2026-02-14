@@ -1,18 +1,33 @@
-﻿@page "/counter"
+﻿@* SECCIÓN: DEFINICIÓN DE RUTA *@
+@* Establece el punto de entrada de la URL para este componente específico *@
+@page "/counter"
 
+@* Define el título que se mostrará en la pestaña del navegador *@
 <PageTitle>Counter</PageTitle>
 
+@* SECCIÓN: INTERFAZ DE USUARIO (UI) *@
 <h1>Counter</h1>
 
+@* El atributo role="status" mejora la accesibilidad para lectores de pantalla *@
 <p role="status">Current count: @currentCount</p>
 
+@* BLOQUE: DISPARADOR DE EVENTOS *@
+@* Vincula el evento de clic del DOM con el método de C# IncrementCount *@
 <button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
 
 @code {
+    // --- SECCIÓN: LÓGICA DE ESTADO ---
+
+    // Variable privada que mantiene el valor actual del contador en la memoria del servidor
     private int currentCount = 0;
 
+    /// <summary>
+    /// Incrementa el estado del contador y activa el ciclo de re-renderizado de Blazor.
+    /// </summary>
     private void IncrementCount()
     {
         currentCount++;
+        // Al modificar una variable vinculada a la UI, Blazor detecta el cambio
+        // y actualiza automáticamente el HTML enviado al navegador.
     }
 }

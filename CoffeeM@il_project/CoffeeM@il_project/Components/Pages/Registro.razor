@@ -3,176 +3,130 @@
 @using Microsoft.EntityFrameworkCore
 @inject AppDbContext Db
 @inject NavigationManager Nav
+@rendermode InteractiveServer
 
-<div class="login-container">
-    <div class="login-card shadow-lg">
-        <div class="login-header">
-            <img src="images/coffee.jpg" class="login-logo" alt="Logo" />
-            <h3 class="fw-bold mt-3">Crea tu cuenta</h3>
-            <p class="text-muted">Únete a la familia Coffee M@il</p>
+<div class="auth-container fade-in">
+    @* SECCIÓN 1: PANEL VISUAL LATERAL *@
+    @* Mantiene la línea gráfica del sistema de autenticación para coherencia de marca *@
+    <div class="auth-banner register-bg">
+        <div class="auth-banner-content">
+            <img src="images/logo-circular.png" alt="Logo" class="auth-logo-img" />
+            <h1 class="auth-slogan">Tu oficina,<br />tu energía.</h1>
+            <p class="auth-sub-slogan">No dejes que la falta de cafeína detenga tus grandes ideas.</p>
+            <div style="color: #FFD600;">
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <span class="ms-2 text-white small fw-bold">El favorito de las oficinas</span>
+            </div>
         </div>
+    </div>
 
-        <div class="login-body">
-            @* Campo Nombre *@
-            <div class="mb-3">
-                <label class="form-label fw-bold">Nombre Completo</label>
-                <div class="input-group">
-                    <span class="input-group-text bg-white"><i class="bi bi-person"></i></span>
-                    <input type="text" class="form-control" @bind="nombre" placeholder="Tu nombre" />
-                </div>
-            </div>
+    @* SECCIÓN 2: FORMULARIO DE CAPTURA DE DATOS *@
+    @* Implementa inputs vinculados mediante @bind para la recolección de identidad del nuevo usuario *@
+    <div class="auth-form-side">
+        <div class="auth-form-wrapper">
+            <h1 class="auth-title">¡Únete ahora! 👋</h1>
+            <p class="auth-subtitle">Crea tu cuenta para empezar a pedir.</p>
 
-            @* Campo Correo *@
-            <div class="mb-3">
-                <label class="form-label fw-bold">Correo Electrónico</label>
-                <div class="input-group">
-                    <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
-                    <input type="email" class="form-control" @bind="correo" placeholder="ejemplo@coffee.com" />
-                </div>
-            </div>
-
-            @* Campo Contraseña *@
-            <div class="mb-4">
-                <label class="form-label fw-bold">Contraseña</label>
-                <div class="input-group">
-                    <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
-                    <input type="password" class="form-control" @bind="password" placeholder="••••••••" />
-                </div>
-            </div>
-
+            @* Bloque de validación: Feedback visual de errores del lado del servidor *@
             @if (!string.IsNullOrEmpty(errorMessage))
             {
-                <div class="alert alert-danger py-2 mb-3 text-center small">
-                    <i class="bi bi-exclamation-triangle-fill me-2"></i> @errorMessage
-                </div>
+                <div class="alert alert-danger py-2 mb-3 text-center small">@errorMessage</div>
             }
 
-            <button class="btn btn-login-submit w-100 py-2 fw-bold" @onclick="RegistrarUsuario">
+            @* Campo: Nombre Completo *@
+            <div class="form-group mb-1">
+                <label class="fw-bold small text-muted mb-1 text-uppercase">Nombre Completo</label>
+                <div class="input-group-custom">
+                    <i class="bi bi-person"></i>
+                    <input type="text" class="auth-input" @bind="nombre" placeholder="Tu nombre" />
+                </div>
+            </div>
+
+            @* Campo: Credencial de Identificación (Email) *@
+            <div class="form-group mb-1">
+                <label class="fw-bold small text-muted mb-1 text-uppercase">Correo Electrónico</label>
+                <div class="input-group-custom">
+                    <i class="bi bi-envelope"></i>
+                    <input type="email" class="auth-input" @bind="correo" placeholder="ejemplo@coffee.com" />
+                </div>
+            </div>
+
+            @* Campo: Credencial de Seguridad (Password) *@
+            <div class="form-group mb-4">
+                <label class="fw-bold small text-muted mb-1 text-uppercase">Contraseña</label>
+                <div class="input-group-custom">
+                    <i class="bi bi-lock"></i>
+                    <input type="password" class="auth-input" @bind="password" placeholder="••••••••" />
+                </div>
+            </div>
+
+            @* SECCIÓN 3: ACCIÓN DE REGISTRO *@
+            @* El botón implementa un estado de bloqueo (disabled) durante el procesamiento asíncrono *@
+            <button class="btn-auth-submit" @onclick="RegistrarUsuario" disabled="@isProcessing">
                 @if (isProcessing)
                 {
                     <span class="spinner-border spinner-border-sm me-2"></span>
                 }
-                REGISTRARME
+                CREAR CUENTA
             </button>
-        </div>
 
-        <div class="login-footer text-center mt-4">
-            <p class="small">¿Ya tienes cuenta? <button class="btn btn-link p-0 fw-bold text-coffee" @onclick='() => Nav.NavigateTo("login")' style="text-decoration: none;">Inicia sesión</button></p>
-            <button class="btn btn-link btn-sm text-muted" @onclick='() => Nav.NavigateTo("/")'>Volver al inicio</button>
+            @* Enlaces de navegación inversa *@
+            <div class="text-center mt-4">
+                <p class="text-muted small">¿Ya tienes cuenta? <a href="login" class="auth-link-highlight">Inicia sesión</a></p>
+                <a href="/" class="text-muted small text-decoration-none">← Volver al inicio</a>
+            </div>
         </div>
     </div>
 </div>
 
-<style>
-    /* Reutilizamos tus mismos estilos del Login para que se vea igual de bien */
-    .login-container {
-        min-height: 80vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background-color: #fdfcf0;
-    }
-
-    .login-card {
-        background: white;
-        padding: 2.5rem;
-        border-radius: 30px;
-        width: 100%;
-        max-width: 450px;
-        border: none;
-    }
-
-    .login-header {
-        text-align: center;
-        margin-bottom: 2rem;
-    }
-
-    .login-logo {
-        width: 80px;
-        height: 80px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 3px solid #4E342E;
-    }
-
-    .login-header h3 {
-        color: #4E342E;
-    }
-
-    .text-coffee {
-        color: #4E342E;
-    }
-
-    .btn-login-submit {
-        background-color: #4E342E;
-        color: white;
-        border-radius: 12px;
-        transition: 0.3s;
-        border: none;
-    }
-
-        .btn-login-submit:hover {
-            background-color: #3e2723;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(78, 52, 46, 0.3);
-        }
-
-    .form-control:focus {
-        border-color: #4E342E;
-        box-shadow: 0 0 0 0.25rem rgba(78, 52, 46, 0.1);
-    }
-</style>
-
 @code {
+    // --- SECCIÓN A: VARIABLES DE CONTROL DE ESTADO ---
     private string nombre = "";
     private string correo = "";
     private string password = "";
     private string errorMessage = "";
     private bool isProcessing = false;
 
+    // --- SECCIÓN B: LÓGICA DE REGISTRO Y PERSISTENCIA ---
+    /// <summary>
+    /// Valida campos, comprueba existencia de duplicados y persiste el nuevo usuario con rol predeterminado.
+    /// </summary>
     private async Task RegistrarUsuario()
     {
-        // 1. Validaciones básicas
+        // Validación de integridad de entrada (Campos no nulos o vacíos)
         if (string.IsNullOrWhiteSpace(nombre) || string.IsNullOrWhiteSpace(correo) || string.IsNullOrWhiteSpace(password))
         {
-            errorMessage = "Por favor, completa todos los campos.";
+            errorMessage = "Completa todos los campos.";
             return;
         }
 
         isProcessing = true;
-        errorMessage = "";
-
         try
         {
-            // 2. Verificar si el correo ya existe en la BD
+            // Verificación de redundancia: Comprueba si el identificador (correo) ya reside en SQL
             var existe = await Db.Usuarios.AnyAsync(u => u.Correo == correo);
             if (existe)
             {
-                errorMessage = "Este correo ya está registrado.";
+                errorMessage = "El correo ya existe.";
                 isProcessing = false;
                 return;
             }
 
-            // 3. Crear el nuevo objeto Usuario
-            var nuevo = new Usuario
+            // Inserción de entidad: El rol se asigna estáticamente como 'Cliente' por seguridad
+            Db.Usuarios.Add(new Usuario
             {
                 Nombre = nombre,
                 Correo = correo,
                 Password = password,
-                Rol = "Cliente" // Por defecto siempre es Cliente
-            };
+                Rol = "Cliente"
+            });
 
-            // 4. Guardar en SQL
-            Db.Usuarios.Add(nuevo);
-            await Db.SaveChangesAsync();
-
-            // 5. Éxito: Mandar al login para que entre
-            Nav.NavigateTo("login");
+            await Db.SaveChangesAsync(); // Persistencia asíncrona en la base de datos
+            Nav.NavigateTo("login"); // Flujo exitoso: Redirección al módulo de ingreso
         }
-        catch (Exception ex)
+        catch
         {
-            errorMessage = "Hubo un problema al guardar tus datos.";
-            Console.WriteLine(ex.Message);
+            errorMessage = "Error de conexión con el servicio de datos.";
         }
         finally
         {

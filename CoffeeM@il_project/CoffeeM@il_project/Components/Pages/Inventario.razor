@@ -5,99 +5,147 @@
 @inject UserSession Session
 @inject NavigationManager Nav
 
-<div class="container mt-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="container mt-5 fade-in">
+    @* --- SECCIÓN 1: CABECERA Y BÚSQUEDA DINÁMICA --- *@
+    @* Proporciona contexto del administrador y filtrado de registros en tiempo real *@
+    <div class="d-flex justify-content-between align-items-center mb-5">
         <div>
-            <h2 style="color: #4E342E; font-weight: 800;">📦 Gestión de Inventario Real</h2>
-            <p class="text-muted">Administrador: @Session.Email</p>
+            <h2 class="fw-black mb-0" style="color: var(--cafe-oscuro);">📦 Panel de Control</h2>
+            <p class="text-muted mb-0">Admin: <strong>@Session.Email</strong></p>
         </div>
-        <div class="badge bg-dark p-2">Panel de Administración SQL</div>
+        @* Input con bind:event="oninput" para filtrar la lista mientras el usuario escribe *@
+        <div class="search-box-admin">
+            <i class="bi bi-search"></i>
+            <input type="text" placeholder="Buscar producto..." @bind="busqueda" @bind:event="oninput" />
+        </div>
     </div>
 
-    @* --- TABLA DE INVENTARIO --- *@
-    <div class="card shadow-sm border-0" style="border-radius: 20px; overflow: hidden;">
-        <table class="table table-hover mb-0 align-middle">
-            <thead style="background-color: #4E342E; color: white;">
+    @* --- SECCIÓN 2: KPI WIDGETS (MÉTRICAS DE NEGOCIO) --- *@
+    @* Resumen analítico del estado actual del almacén y valorización monetaria *@
+    <div class="row g-4 mb-5">
+        @* Conteo total de referencias *@
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-box-seam"></i></div>
+                <div><h6 class="text-muted small mb-0">Total Productos</h6><span class="fs-3 fw-black">@productosInventario.Count</span></div>
+            </div>
+        </div>
+        @* Detección de quiebre de stock *@
+        <div class="col-md-4">
+            <div class="stat-card border-danger-subtle">
+                <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-exclamation-triangle"></i></div>
+                <div><h6 class="text-muted small mb-0">Agotados</h6><span class="fs-3 fw-black text-danger">@productosInventario.Count(p => p.Stock <= 0)</span></div>
+            </div>
+        </div>
+        @* Valorización total de activos *@
+        <div class="col-md-4">
+            <div class="stat-card border-success-subtle">
+                <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-currency-dollar"></i></div>
+                <div><h6 class="text-muted small mb-0">Valor Valor Stock</h6><span class="fs-3 fw-black text-success">$@productosInventario.Sum(p => p.Precio * p.Stock).ToString("N0")</span></div>
+            </div>
+        </div>
+    </div>
+
+    @* --- SECCIÓN 3: TABLA DE GESTIÓN DE CATÁLOGO --- *@
+    @* Implementación optimizada para edición rápida de precios y stock *@
+    <div class="admin-table-container shadow-sm border-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
                 <tr>
-                    <th>Producto</th>
-                    <th>Categoría</th>
-                    <th>Precio Actual</th>
-                    <th class="text-center">Stock Disponible</th>
-                    <th class="text-center">Acciones</th>
+                    <th class="ps-4">PRODUCTO</th>
+                    <th>CATEGORÍA</th>
+                    <th>PRECIO</th>
+                    <th class="text-center">ESTADO STOCK</th>
+                    <th class="text-center">AJUSTE RÁPIDO</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach (var item in productosInventario)
+                @foreach (var item in productosFiltrados)
                 {
-                    <tr>
-                        <td class="fw-bold">@item.Nombre</td>
-                        <td><span class="badge rounded-pill bg-light text-dark border">@item.Categoria</span></td>
-                        <td>
-                            @* INPUT PARA CAMBIO DE PRECIO RÁPIDO *@
-                            <div class="input-group input-group-sm" style="width: 100px;">
-                                <span class="input-group-text">$</span>
-                                <input type="number" class="form-control" @bind="item.Precio" @bind:event="oninput" @onchange="() => ActualizarPrecio(item)" />
+                    <tr class="table-row-hover">
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="@item.Imagen" class="rounded-circle shadow-sm" style="width:35px; height:35px; object-fit:cover;" />
+                                <span class="fw-bold text-cafe">@item.Nombre</span>
                             </div>
                         </td>
-                        <td class="text-center">
-                            <span class="fw-bold @(item.Stock < 5 ? "text-danger" : "text-success")">
-                                @item.Stock unidades
-                            </span>
-                        </td>
-                        <td class="text-center">
-                            <button class="btn btn-sm btn-outline-success me-1" @onclick="() => AjustarStock(item, 10)">
-                                <i class="bi bi-plus-circle"></i> +10
-                            </button>
-                            <button class="btn btn-sm btn-outline-danger" @onclick="() => AjustarStock(item, -1)">
-                                <i class="bi bi-dash-circle"></i> -1
-                            </button>
-                        </td>
-                    </tr>
-                }
+                        <td><span class="badge-category-admin">@item.Categoria</span></td>
+                        <td>
+                            <div class="price-edit-group">
+                                <span>$</span>
+                                @* FIX TECNICO: Se desacopla el bind para evitar excepciones de concurrencia y nulos *@
+                                <input type="number" value="@item.Precio"
+                                       @onchange="@(async (e) => {
+                                       var val = e.Value?.ToString() ?? "0";
+                                       item.Precio = decimal.TryParse(val, out var d) ? d : 0;
+                                       await ActualizarPrecio(item);
+                                   })" />
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        @* Indicadores visuales de salud de inventario mediante clases condicionales *@
+                        <span class="stock-indicator @(item.Stock <= 0 ? "stock-out" : item.Stock < 10 ? "stock-low" : "stock-ok")">
+                            @item.Stock unidades
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        @* Disparadores para ajuste masivo o unitario de existencias *@
+                        <button class="btn btn-adjust-plus" @onclick="() => AjustarStock(item, 10)">+10</button>
+                        <button class="btn btn-adjust-minus" @onclick="() => AjustarStock(item, -1)">-1</button>
+                    </td>
+                </tr>
+                                }
             </tbody>
         </table>
     </div>
 </div>
 
 @code {
+    // --- SECCIÓN A: PROPIEDADES DE DATOS Y FILTRADO ---
     private List<CatalogoProductos> productosInventario = new();
+    private string busqueda = "";
 
+    // Lógica de filtrado en memoria para optimizar el rendimiento de búsqueda
+    private IEnumerable<CatalogoProductos> productosFiltrados =>
+        productosInventario.Where(p => string.IsNullOrWhiteSpace(busqueda) ||
+        p.Nombre.Contains(busqueda, StringComparison.OrdinalIgnoreCase));
+
+    // --- SECCIÓN B: CICLO DE VIDA Y SEGURIDAD (RBAC) ---
     protected override async Task OnInitializedAsync()
     {
-        // SEGURIDAD: Si no es admin, lo expulsamos al login
-        if (!Session.EstaLogueado || Session.Rol != "Admin")
-        {
-            Nav.NavigateTo("/login");
-            return;
-        }
-
+        // Verificación de privilegios: Solo usuarios con rol 'Admin' pueden acceder
+        if (!Session.EstaLogueado || Session.Rol != "Admin") { Nav.NavigateTo("/login"); return; }
         await CargarDesdeSQL();
     }
 
-    private async Task CargarDesdeSQL()
-    {
+    // --- SECCIÓN C: OPERACIONES CRUD Y PERSISTENCIA ---
+    private async Task CargarDesdeSQL() =>
         productosInventario = await Db.CatalogoProductos.OrderBy(p => p.Categoria).ToListAsync();
-    }
 
-    private async Task AjustarStock(CatalogoProductos item, int cantidad)
+    /// <summary>
+    /// Modifica las existencias físicas de un producto y sincroniza con SQL Server.
+    /// </summary>
+    private async Task AjustarStock(CatalogoProductos item, int cant)
     {
-        var productoDb = await Db.CatalogoProductos.FindAsync(item.Id);
-        if (productoDb != null)
+        var pDb = await Db.CatalogoProductos.FindAsync(item.Id);
+        if (pDb != null)
         {
-            productoDb.Stock += cantidad;
-            if (productoDb.Stock < 0) productoDb.Stock = 0;
-
+            pDb.Stock += cant;
+            if (pDb.Stock < 0) pDb.Stock = 0; // Previene stock negativo
             await Db.SaveChangesAsync();
-            await CargarDesdeSQL();
+            await CargarDesdeSQL(); // Recarga la lista para reflejar KPIs actualizados
         }
     }
 
+    /// <summary>
+    /// Actualiza el valor comercial del producto en la base de datos.
+    /// </summary>
     private async Task ActualizarPrecio(CatalogoProductos item)
     {
-        var productoDb = await Db.CatalogoProductos.FindAsync(item.Id);
-        if (productoDb != null)
+        var pDb = await Db.CatalogoProductos.FindAsync(item.Id);
+        if (pDb != null)
         {
-            productoDb.Precio = item.Precio;
+            pDb.Precio = item.Precio;
             await Db.SaveChangesAsync();
         }
     }

@@ -1,58 +1,85 @@
-﻿@page "/checkout"
+﻿@* --- SECCIÓN 1: CONFIGURACIÓN Y ENRUTAMIENTO --- *@
+@page "/checkout"
 @using CoffeeM_il_project.Data
 @using Microsoft.EntityFrameworkCore
+
+@* Inyección de servicios para gestión de estado, navegación y persistencia *@
 @inject CartService Cart
 @inject NavigationManager Nav
 @inject AppDbContext Db
 @inject UserSession Session
 
-<div class="container mt-5">
-    <h2 class="mb-4" style="color: #4E342E; font-weight: 800;">🛒 Resumen de Compra</h2>
+<div class="container mt-5 pb-5">
+    @* Título principal con estilos de marca vinculados a variables CSS *@
+    <h2 class="mb-4" style="color: var(--cafe-oscuro); font-weight: 800;">🛒 Resumen de Compra</h2>
 
+    @* --- SECCIÓN 2: CONTROL DE FLUJO (CARRITO VACÍO VS LLENO) --- *@
     @if (Cart.Items.Count == 0)
     {
-        <div class="text-center p-5 bg-light" style="border-radius: 20px;">
-            <p>Tu carrito está vacío.</p>
-            <button class="btn btn-dark" @onclick='() => Nav.NavigateTo("menu")'>Ir al Menú</button>
+        @* Interfaz de retroalimentación para el usuario cuando la colección de ítems es nula *@
+        <div class="empty-cart-container fade-in text-center">
+            <div class="sad-coffee-wrapper mb-4">
+                <div class="sad-cup-animation">☕️</div>
+                <div class="tear-drop"></div>
+            </div>
+            <h3 class="fw-bold" style="color: var(--cafe-oscuro);">¡Oh no! Tu carrito está vacío</h3>
+            <p class="text-muted">Parece que tu café se siente solo. ¡Agrégale algo rico!</p>
+            <button class="btn-return-menu mt-3" @onclick='() => Nav.NavigateTo("menu")'>VER EL MENÚ AHORA</button>
         </div>
     }
     else
     {
         <div class="row">
-            @* --- COLUMNA IZQUIERDA: PRODUCTOS Y DATOS --- *@
-            <div class="col-md-8">
-                @foreach (var item in Cart.Items)
-                {
-                    <div class="card mb-2 p-3 shadow-sm border-0" style="border-radius: 15px;">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <strong>@item.Nombre</strong> <br />
-                                <small class="text-muted">$@item.Precio x @item.Cantidad</small>
-                            </div>
-                            <div class="d-flex align-items-center">
-                                <button class="btn btn-sm btn-light border" @onclick="() => Ajustar(item, -1)">-</button>
-                                <span class="mx-3 fw-bold">@item.Cantidad</span>
-                                <button class="btn btn-sm btn-light border" @onclick="() => Ajustar(item, 1)">+</button>
-                                <button class="btn btn-link text-danger ms-3" @onclick="() => Eliminar(item)">🗑️</button>
+            @* --- SECCIÓN 3: DETALLE DE PRODUCTOS Y LOGÍSTICA --- *@
+            <div class="col-12 col-lg-8 mb-4">
+
+                @* Renderizado de tarjetas de producto mediante iteración de la lista en memoria *@
+                <div class="mb-4">
+                    @foreach (var item in Cart.Items)
+                    {
+                        <div class="card mb-2 p-3 shadow-sm border-0" style="border-radius: 15px;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong style="color: var(--cafe-oscuro); font-size: 1.1rem;">@item.Nombre</strong>
+
+                                    @* Desglose de personalización del ítem (Atributos dinámicos) *@
+                                    <div class="mt-1 d-flex flex-wrap gap-1">
+                                        <span class="badge-detail">@item.Tamaño</span>
+
+                                        @if (!string.IsNullOrEmpty(item.Leche) && item.Leche != "N/A")
+                                        {
+                                            <span class="badge-detail">Leche: @item.Leche</span>
+                                        }
+
+                                        <span class="badge-detail">@item.Endulzante</span>
+                                    </div>
+                                    <small class="text-muted d-block mt-1">$@item.Precio.ToString("N0") x @item.Cantidad</small>
+                                </div>
+
+                                @* Controles de edición de cantidad por referencia de objeto *@
+                                <div class="d-flex align-items-center">
+                                    <button class="btn btn-sm btn-light border" @onclick="() => Ajustar(item, -1)">-</button>
+                                    <span class="mx-3 fw-bold">@item.Cantidad</span>
+                                    <button class="btn btn-sm btn-light border" @onclick="() => Ajustar(item, 1)">+</button>
+                                    <button class="btn btn-link text-danger ms-3" @onclick="() => Eliminar(item)"><i class="bi bi-trash3"></i></button>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                }
+                    }
+                </div>
 
-                @* --- SECCIÓN: DATOS DE ENVÍO --- *@
-                <div class="card mt-4 p-4 shadow-sm border-0" style="border-radius: 20px; background-color: #fdfcf0;">
-                    <h5 class="fw-bold mb-3" style="color: #4E342E;"><i class="bi bi-truck me-2"></i>Información de Entrega</h5>
-
+                @* --- SECCIÓN 4: RECOLECCIÓN DE DATOS DE ENVÍO (Data Binding) --- *@
+                <div class="card p-4 shadow-sm border-0" style="border-radius: 20px; background-color: #fdfcf0;">
+                    <h5 class="fw-bold mb-3" style="color: var(--cafe-oscuro);"><i class="bi bi-truck me-2"></i>Información de Entrega</h5>
                     <div class="mb-3">
                         <label class="form-label small fw-bold">Dirección de Envío *</label>
-                        <input type="text" class="form-control" @bind="direccionEnvio"
-                               placeholder="Calle, número, colonia..." style="border-radius: 10px;" />
+                        @* El @bind vincula el valor del input con la variable de C# instantáneamente *@
+                        <input type="text" class="form-control custom-input" @bind="direccionEnvio" placeholder="Calle, número, oficina..." />
                     </div>
-
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label small fw-bold">Método de Pago</label>
-                            <select class="form-select" @bind="metodoPago" style="border-radius: 10px;">
+                            <select class="form-select custom-input" @bind="metodoPago">
                                 <option value="Efectivo">Efectivo contra entrega</option>
                                 <option value="Tarjeta (Terminal física)">Tarjeta (Terminal física)</option>
                                 <option value="Transferencia">Transferencia</option>
@@ -60,73 +87,37 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label small fw-bold">Teléfono de contacto</label>
-                            <input type="tel" class="form-control" @bind="telefono" placeholder="10 dígitos" style="border-radius: 10px;" />
+                            <input type="tel" class="form-control custom-input" @bind="telefono" placeholder="10 dígitos" />
                         </div>
                     </div>
-
-                    @* --- PASO VISUAL DINÁMICO: Instrucciones de Pago --- *@
-                    <div class="mt-2 p-3 border rounded shadow-sm bg-white" style="border-radius: 12px;">
-                        @if (metodoPago == "Transferencia")
-                        {
-                            <div class="d-flex align-items-start">
-                                <i class="bi bi-bank text-primary fs-4 me-3"></i>
-                                <div>
-                                    <h6 class="fw-bold mb-1">Datos Bancarios</h6>
-                                    <p class="mb-0 small text-muted">
-                                        <strong>Banco:</strong> CoffeeM@il Bank | <strong>CLABE:</strong> 0123 4567 8901 2345 67<br />
-                                        Envía tu comprobante por WhatsApp al finalizar.
-                                    </p>
-                                </div>
-                            </div>
-                        }
-                        else if (metodoPago == "Tarjeta (Terminal física)")
-                        {
-                            <div class="d-flex align-items-center">
-                                <i class="bi bi-credit-card text-success fs-4 me-3"></i>
-                                <p class="mb-0 small text-muted">El repartidor llevará una terminal móvil a tu domicilio.</p>
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="d-flex align-items-center">
-                                <i class="bi bi-cash-stack text-warning fs-4 me-3"></i>
-                                <p class="mb-0 small text-muted">Por favor, prepara el cambio exacto para agilizar la entrega.</p>
-                            </div>
-                        }
-                    </div>
-
+                    @* Visualización condicional de errores de validación *@
                     @if (!string.IsNullOrEmpty(validacionError))
                     {
-                        <div class="text-danger small mt-3 fw-bold animate__animated animate__headShake">
-                            <i class="bi bi-exclamation-circle"></i> @validacionError
-                        </div>
+                        <div class="alert alert-danger py-2 mt-3 small fw-bold">@validacionError</div>
                     }
                 </div>
             </div>
 
-            @* --- COLUMNA DERECHA: TOTAL Y BOTÓN --- *@
+            @* --- SECCIÓN 5: RESUMEN DE PAGO (Columna Lateral Sticky) --- *@
             <div class="col-md-4">
-                <div class="card p-4 text-white shadow-lg" style="background-color: #4E342E; border-radius: 20px; position: sticky; top: 20px;">
-                    <p class="mb-1">Subtotal: $@Cart.Total.ToString("N2")</p>
-                    <p class="mb-3 small">Envío: <span class="badge bg-success">GRATIS</span></p>
+                <div class="card p-4 text-white shadow-lg sticky-top" style="background-color: var(--cafe-oscuro); border-radius: 25px; top: 100px; z-index: 10;">
+                    <div class="d-flex justify-content-between mb-2"><span>Subtotal</span><span>$@Cart.Total.ToString("N0")</span></div>
+                    <div class="d-flex justify-content-between mb-3"><span>Envío</span><span class="badge bg-success">GRATIS</span></div>
                     <hr />
-                    <h3 class="fw-bold">Total: $@Cart.Total.ToString("N2")</h3>
+                    <div class="d-flex justify-content-between align-items-center mb-4"><h3 class="fw-bold mb-0">$@Cart.Total.ToString("N0")</h3></div>
 
-                    <button class="btn btn-light w-100 mt-4 py-3 fw-bold shadow-sm"
-                            @onclick="FinalizarCompra"
-                            disabled="@isProcessing"
-                            style="border-radius: 15px; color: #4E342E;">
+                    @* Acción de confirmación con bloqueo de doble clic mediante isProcessing *@
+                    <button class="btn btn-light w-100 py-3 fw-black mb-3" @onclick="FinalizarCompra" disabled="@isProcessing" style="border-radius: 15px; color: var(--cafe-oscuro);">
                         @if (isProcessing)
                         {
                             <span class="spinner-border spinner-border-sm me-2"></span>
-                            <span>PROCESANDO...</span>
                         }
                         else
                         {
                             <span>CONFIRMAR Y PAGAR</span>
                         }
                     </button>
-                    <p class="text-center mt-3 small opacity-75">Pedido a nombre de: <br /> <strong>@Session.Nombre</strong></p>
+                    <p class="text-center small opacity-75 mb-0">Pedido a nombre de:<br /><strong>@Session.Nombre</strong></p>
                 </div>
             </div>
         </div>
@@ -134,36 +125,30 @@
 </div>
 
 @code {
+    @* --- BLOQUE A: VARIABLES DE ESTADO Y MODELO --- *@
     private string direccionEnvio = "";
     private string metodoPago = "Efectivo";
     private string telefono = "";
     private string validacionError = "";
     private bool isProcessing = false;
 
+    @* --- BLOQUE B: CICLO DE VIDA E INICIALIZACIÓN --- *@
     protected override void OnInitialized()
     {
-        // 1. Verificación de Seguridad: Si no hay sesión, al login
-        if (!Session.EstaLogueado)
-        {
-            Nav.NavigateTo("login");
-            return;
-        }
+        @* Control de acceso: Redirección si el usuario no tiene permisos activos *@
+        if (!Session.EstaLogueado) { Nav.NavigateTo("login"); return; }
+        if (Session.Rol == "Admin") { Nav.NavigateTo("ventas"); return; }
 
-        // 2. Verificación de Rol: El Administrador no puede comprar
-        if (Session.Rol == "Admin")
-        {
-            Nav.NavigateTo("ventas");
-            return;
-        }
-
+        @* Suscripción reactiva para refrescar la UI ante cambios en el carrito *@
         Cart.OnChange += StateHasChanged;
     }
 
+    @* --- BLOQUE C: MÉTODOS DE MANIPULACIÓN DE MEMORIA (CARRITO) --- *@
     private void Ajustar(CartItem item, int cant)
     {
         item.Cantidad += cant;
         if (item.Cantidad <= 0) Cart.Items.Remove(item);
-        Cart.ActualizarManual();
+        Cart.ActualizarManual(); // Invoca la recalculación del total en el servicio
     }
 
     private void Eliminar(CartItem item)
@@ -172,49 +157,49 @@
         Cart.ActualizarManual();
     }
 
+    @* --- BLOQUE D: PROCESAMIENTO TRANSACCIONAL (BASE DE DATOS) --- *@
     private async Task FinalizarCompra()
     {
+        @* 1. Validación de campos de formulario *@
         if (string.IsNullOrWhiteSpace(direccionEnvio) || string.IsNullOrWhiteSpace(telefono))
         {
-            validacionError = "Por favor, completa la dirección y el teléfono.";
-            return;
+            validacionError = "Completa la dirección y el teléfono."; return;
         }
 
         isProcessing = true;
-        validacionError = "";
-
         try
         {
-            // Mapeo a las nuevas columnas de la tabla Pedidos
+            @* 2. Creación del objeto Pedido para persistencia *@
             var nuevoPedido = new Pedido
             {
                 Fecha = DateTime.Now,
                 Total = Cart.Total,
-                ClienteNombre = Session.Nombre,
+                ClienteNombre = Session.Nombre ?? "Cliente",
                 Direccion = direccionEnvio,
                 MetodoPago = metodoPago,
                 Telefono = telefono,
-                ProductosDetalle = string.Join(", ", Cart.Items.Select(i => $"{i.Cantidad}x {i.Nombre}"))
+                @* Concatenación de detalles para histórico legible *@
+                ProductosDetalle = string.Join(" | ", Cart.Items.Select(i => $"{i.Cantidad}x {i.Nombre} ({i.Tamaño}, {i.Leche}, {i.Endulzante})"))
             };
 
-            // Descuento de inventario
+            @* 3. Actualización de inventario (Stock de productos) en la DB *@
             foreach (var item in Cart.Items)
             {
                 var pDb = await Db.CatalogoProductos.FindAsync(item.ProductoId);
                 if (pDb != null) pDb.Stock -= item.Cantidad;
             }
 
+            @* 4. Almacenamiento asíncrono y confirmación de transacción *@
             Db.Pedidos.Add(nuevoPedido);
             await Db.SaveChangesAsync();
 
+            @* 5. Finalización de flujo: Limpieza y redirección exitosa *@
             Cart.LimpiarCarrito();
             Nav.NavigateTo("/Confirmacion");
         }
         catch (Exception ex)
         {
-            var mensajeInterno = ex.InnerException?.Message ?? ex.Message;
-            validacionError = $"Error de base de datos: {mensajeInterno}";
-            Console.WriteLine("DEBUG: " + ex.ToString());
+            validacionError = $"Error interno: {ex.Message}";
         }
         finally
         {

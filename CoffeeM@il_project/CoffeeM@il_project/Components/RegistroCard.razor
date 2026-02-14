@@ -1,13 +1,19 @@
-﻿<div class="auth-overlay">
+﻿@* SECCIÓN 1: INTERFAZ DE USUARIO (OVERLAY Y MODAL) *@
+@* Este componente actúa como una capa superior (overlay) para bloquear la interacción de fondo *@
+<div class="auth-overlay">
     <div class="auth-card">
+        @* Disparador de cierre: Notifica al componente padre para destruir o esconder esta instancia *@
         <button class="btn-close-auth" @onclick="OnClose">×</button>
+
         <div class="auth-header text-center">
             <i class="bi bi-person-circle display-4 text-success"></i>
             <h2 class="fw-bold mt-2">Acceso Coffee Lover</h2>
             <p class="text-muted">Debes estar identificado para realizar pedidos.</p>
         </div>
 
+        @* SECCIÓN 2: FORMULARIO DE ACCESO RÁPIDO *@
         <div class="auth-body mt-4">
+            @* Campos de entrada de datos (Inputs) con clases personalizadas de Coffee M@il *@
             <div class="mb-3">
                 <input type="email" placeholder="Correo electrónico" class="auth-input form-control" />
             </div>
@@ -15,16 +21,19 @@
                 <input type="password" placeholder="Contraseña" class="auth-input form-control" />
             </div>
 
+            @* Acción principal: Ejecuta la lógica de autenticación definida en el padre *@
             <button class="btn-auth-primary w-100 mb-3" @onclick="OnLogin">
                 Iniciar Sesión y Pedir
             </button>
 
+            @* SEPARADOR ESTÉTICO *@
             <div class="d-flex align-items-center my-3">
                 <hr class="flex-grow-1">
                 <span class="mx-2 text-muted small">o</span>
                 <hr class="flex-grow-1">
             </div>
 
+            @* Acción secundaria: Redireccionamiento al flujo de registro completo *@
             <button class="btn btn-outline-dark w-100 rounded-pill fw-bold">
                 Crear cuenta nueva
             </button>
@@ -33,6 +42,15 @@
 </div>
 
 @code {
+    // --- SECCIÓN 3: COMUNICACIÓN ENTRE COMPONENTES (PROPS/EVENTS) ---
+
+    /// <summary>
+    /// Evento que se dispara cuando el usuario desea cerrar el modal sin completar la acción.
+    /// </summary>
     [Parameter] public EventCallback OnClose { get; set; }
+
+    /// <summary>
+    /// Evento que notifica al componente padre que se ha solicitado el inicio de sesión.
+    /// </summary>
     [Parameter] public EventCallback OnLogin { get; set; }
 }

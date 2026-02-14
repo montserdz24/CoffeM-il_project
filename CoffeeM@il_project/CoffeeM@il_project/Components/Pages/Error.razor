@@ -1,36 +1,53 @@
-﻿@page "/Error"
+﻿@* SECCIÓN: CONFIGURACIÓN DE RUTA *@
+@* Define el punto de redireccionamiento global cuando el middleware captura una excepción no controlada *@
+@page "/Error"
 @using System.Diagnostics
 
+@* Título de la pestaña para identificación de estado de la aplicación *@
 <PageTitle>Error</PageTitle>
 
+@* SECCIÓN: INTERFAZ DE USUARIO PARA EL USUARIO FINAL *@
 <h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">An error occurred while processing your request.</h2>
+<h2 class="text-danger">Se ha producido un error al procesar la solicitud.</h2>
 
+@* BLOQUE: TRAZABILIDAD *@
+@* Muestra el identificador único de la solicitud para facilitar el rastreo en los logs del servidor *@
 @if (ShowRequestId)
 {
     <p>
-        <strong>Request ID:</strong> <code>@RequestId</code>
+        <strong>ID de solicitud (Request ID):</strong> <code>@RequestId</code>
     </p>
 }
 
-<h3>Development Mode</h3>
+@* SECCIÓN: INFORMACIÓN TÉCNICA (MODO DESARROLLO) *@
+@* Esta sección sirve como guía para el administrador del sistema sobre el manejo de entornos *@
+<h3>Modo de Desarrollo</h3>
 <p>
-    Swapping to <strong>Development</strong> environment will display more detailed information about the error that occurred.
+    Cambiar al entorno de <strong>Desarrollo</strong> mostrará información detallada sobre la excepción ocurrida.
 </p>
 <p>
-    <strong>The Development environment shouldn't be enabled for deployed applications.</strong>
-    It can result in displaying sensitive information from exceptions to end users.
-    For local debugging, enable the <strong>Development</strong> environment by setting the <strong>ASPNETCORE_ENVIRONMENT</strong> environment variable to <strong>Development</strong>
-    and restarting the app.
+    <strong>Advertencia de seguridad:</strong> El entorno de desarrollo no debe habilitarse en aplicaciones publicadas (producción).
+    Esto podría exponer detalles sensibles del código o de la base de datos a los usuarios finales.
+</p>
+<p>
+    Para depuración local, configure la variable de entorno <strong>ASPNETCORE_ENVIRONMENT</strong> como <strong>Development</strong>
+    y reinicie el servicio.
 </p>
 
-@code{
+@code {
+    // --- SECCIÓN: CAPTURA DE CONTEXTO ---
+
+    // Recupera el contexto HTTP actual mediante parámetros en cascada de Blazor
     [CascadingParameter]
     private HttpContext? HttpContext { get; set; }
 
+    // Propiedades para el almacenamiento y validación del ID de seguimiento
     private string? RequestId { get; set; }
     private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
 
+    /// <summary>
+    /// Inicializa el componente recuperando el ID de actividad actual o el identificador de traza del contexto.
+    /// </summary>
     protected override void OnInitialized() =>
         RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
 }

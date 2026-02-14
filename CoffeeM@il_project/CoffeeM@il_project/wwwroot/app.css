@@ -1,247 +1,1050 @@
+﻿/* ========================================================= */
+/* 1. VARIABLES DE MARCA                                    */
+/* ========================================================= */
 :root {
     --cafe-oscuro: #4E342E;
-    --beige-crema: #FDFCF0;
+    --cafe-claro: #795548;
     --verde-premium: #2E7D32;
-    --glass-white: rgba(255, 255, 255, 0.45);
-    --glass-border: rgba(255, 255, 255, 0.3);
+    --acento-naranja: #FF7043;
+    --texto-gris: #37474F;
+    --blanco-puro: #ffffff;
+    --fondo-base: #F9F5F0;
+    --fondo-latte: #F2EBE5;
+    --sombra-suave: 0 10px 30px rgba(0,0,0,0.05);
+    --sombra-fuerte: 0 20px 40px rgba(78, 52, 46, 0.15);
 }
 
-/* --- RESET Y ESTRUCTURA --- */
-body {
-    background-color: var(--beige-crema);
+/* ========================================================= */
+/* 2. CONFIGURACIÓN BASE Y LAYOUT                           */
+/* ========================================================= */
+html, body {
     margin: 0;
-    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    color: var(--cafe-oscuro);
+    padding: 0;
+    overflow-x: hidden;
+    width: 100%;
+    font-family: 'Segoe UI', sans-serif;
+    background-color: var(--fondo-base);
+    color: var(--texto-gris);
 }
 
 .page {
+    display: flex;
     flex-direction: column !important;
+    width: 100% !important;
+    min-height: 100vh;
 }
 
 main {
+    flex: 1 !important;
     width: 100% !important;
+    padding: 0 !important;
+}
+
+article.content {
+    padding: 0 !important;
+    max-width: 100% !important;
 }
 
 .sidebar, .top-row {
     display: none !important;
 }
 
-/* --- BARRA DE NAVEGACI�N --- */
+/* ========================================================= */
+/* 3. NAVBAR (Logo y Texto con Arroba Naranja)              */
+/* ========================================================= */
 .navbar-custom {
-    background: var(--cafe-oscuro) !important;
-    padding: 10px 50px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 0.8rem 2rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
     position: sticky;
     top: 0;
-    z-index: 2000;
-    border-bottom: 3px solid var(--verde-premium);
+    gap: 25px;
+    z-index: 1000;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+}
+
+.brand-container {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px;
+    white-space: nowrap;
+}
+
+.brand-text-wrapper {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center;
 }
 
 .brand-text {
-    color: var(--beige-crema) !important;
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     font-weight: 800;
+    color: var(--cafe-oscuro);
+    line-height: 1.1;
+    letter-spacing: 0.5px;
+}
+
+.brand-subtitle {
+    font-size: 0.75rem;
+    color: var(--cafe-claro);
+    font-weight: 500;
+    margin: 0;
+}
+
+.at-symbol {
+    color: var(--acento-naranja) !important;
+    font-style: normal;
+    display: inline-block;
+    transition: 0.3s;
+}
+
+.brand-container:hover .at-symbol {
+    text-shadow: 0 0 10px rgba(255, 112, 67, 0.5);
+    transform: scale(1.1);
 }
 
 .logo-custom {
-    width: 45px;
-    height: 45px;
+    width: 45px !important;
+    height: 45px !important;
     border-radius: 50%;
-    border: 2px solid var(--verde-premium);
-    background: white;
+    border: 2px solid var(--cafe-oscuro);
+    object-fit: cover;
+    flex-shrink: 0;
 }
 
 .nav-link-item {
-    color: var(--beige-crema) !important;
-    text-decoration: none;
+    color: #666 !important;
     font-weight: 700;
-    padding: 10px 20px;
-    text-transform: uppercase;
-    font-size: 0.9rem;
-    letter-spacing: 1px;
+    font-size: 0.85rem;
+    text-decoration: none !important;
+    letter-spacing: 0.5px;
+    transition: 0.3s;
+    border-bottom: 2px solid transparent;
 }
 
-    .nav-link-item:hover {
-        color: var(--verde-premium) !important;
+    .nav-link-item:hover, .nav-link-item.active {
+        color: var(--cafe-oscuro) !important;
+        border-bottom: 2px solid var(--verde-premium);
     }
 
-.btn-login {
-    background: transparent;
-    color: var(--beige-crema);
-    border: 1px solid var(--beige-crema);
-    border-radius: 50px;
-    padding: 6px 20px;
-    font-weight: 700;
-    margin-right: 10px;
-}
-
-.btn-join {
-    background: var(--verde-premium);
+.btn-login-pill {
+    background-color: var(--verde-premium);
     color: white;
     border: none;
     border-radius: 50px;
-    padding: 7px 20px;
+    padding: 10px 28px;
     font-weight: 700;
+    transition: 0.3s;
 }
 
-/* --- ESTILOS DEL CARRUSEL --- */
-.carousel {
-    height: 75vh;
+.nav-icons-container {
+    display: flex;
+    align-items: center;
+    gap: 20px;
 }
 
+.icon-btn-custom {
+    font-size: 1.4rem;
+    color: var(--cafe-oscuro);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none !important;
+    transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+    .icon-btn-custom:hover {
+        background-color: rgba(0,0,0,0.05);
+        transform: scale(1.15);
+    }
+
+/* Color especial para WhatsApp */
+.whatsapp-nav {
+    color: #25D366 !important;
+}
+/* Carrito: Badge Naranja */
+.cart-nav {
+    color: var(--cafe-oscuro);
+}
+
+/* Badge del carrito (Círculo de notificación) */
+.cart-badge-nav {
+    position: absolute;
+    top: -2px;
+    right: -5px;
+    background-color: var(--acento-naranja);
+    color: white;
+    font-size: 0.65rem;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 50px;
+    border: 2px solid white;
+    min-width: 18px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(255, 112, 67, 0.3);
+}
+
+.right-actions-container {
+    display: flex;
+    align-items: center;
+    gap: 15px; /* Espacio entre WhatsApp, Carrito y Login */
+}
+
+.user-greeting {
+    font-size: 0.85rem;
+    color: var(--cafe-claro);
+}
+
+.btn-logout-circle {
+    background: #F5F5F5;
+    border: none;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    color: #CC0000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.3s;
+}
+
+    .btn-logout-circle:hover {
+        background: #FFEBEE;
+        color: #FF0000;
+        transform: rotate(10deg);
+    }
+
+/* ========================================================= */
+/* 4. HOME: HERO Y MARKETING                                */
+/* ========================================================= */
 .carousel-item {
-    height: 75vh;
+    height: 90vh;
+    position: relative;
+    background-color: var(--cafe-oscuro);
 }
 
-.overlay-image {
+.hero-image {
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+
+.hero-overlay {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background-size: cover;
-    background-position: center;
-    filter: brightness(0.6);
+    background: linear-gradient(to right, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.3) 50%, transparent 100%);
 }
 
-.glass-caption {
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(10px);
-    border-radius: 30px;
-    padding: 40px;
-    border: 1px solid rgba(255,255,255,0.2);
-}
-
-.display-title {
-    background: transparent !important; /* Quita cualquier fondo negro/gris */
-    background-color: transparent !important;
+.btn-cta {
+    background-color: var(--acento-naranja) !important;
+    color: white !important;
+    border-radius: 50px !important;
+    padding: 14px 35px !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    text-decoration: none !important;
+    display: inline-block !important;
+    transition: 0.3s !important;
+    box-shadow: 0 6px 20px rgba(255, 112, 67, 0.4) !important;
     border: none !important;
-    box-shadow: none !important;
-    /* Estilo del texto */
-    font-size: 4rem;
-    font-weight: 900;
-    color: white !important; /* Asegura que la letra sea blanca */
-    line-height: 1.1;
-    margin-bottom: 15px;
-    /* Sombra suave solo en la letra para que se lea sobre la foto */
-    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
 }
 
-.subtitle-text {
-    background: transparent !important;
-    color: white !important;
-    font-size: 1.25rem;
-    text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.5);
+.marketing-section {
+    padding: 4rem 0;
+    background: var(--fondo-latte);
+    border-top: 1px solid rgba(78, 52, 46, 0.05);
 }
 
-.btn-delivery-lg {
-    background-color: var(--verde-premium);
-    color: white !important;
-    padding: 15px 40px;
-    border-radius: 50px;
-    text-decoration: none;
-    font-weight: 800;
-    display: inline-block;
-}
-
-/* --- MARKETING C�RCULOS --- */
 .marketing-circle {
-    width: 120px;
-    height: 120px;
-    background-color: var(--cafe-oscuro);
-    color: white;
+    width: 140px;
+    height: 140px;
+    background: var(--blanco-puro);
+    color: var(--cafe-oscuro);
     border-radius: 50%;
-    display: flex;
+    display: flex !important;
     align-items: center;
     justify-content: center;
-    font-size: 3rem;
-    margin: 0 auto;
+    font-size: 3.5rem;
+    margin: 0 auto 1.5rem;
+    transition: 0.4s;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
 }
 
-.bg-verde {
-    background-color: var(--verde-premium);
-}
-
-/* --- ESTILOS DE AUTENTICACI�N --- */
-.auth-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(0, 0, 0, 0.75);
-    backdrop-filter: blur(12px); /* Efecto visionario de desenfoque */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-}
-
-.auth-card {
-    background: #ffffff;
-    padding: 3rem;
-    border-radius: 30px;
-    width: 100%;
-    max-width: 420px;
-    position: relative;
-    box-shadow: 0 25px 50px rgba(0,0,0,0.4);
-    border: 1px solid rgba(255,255,255,0.2);
-}
-
-.btn-close-auth {
-    position: absolute;
-    top: 20px;
-    right: 25px;
-    border: none;
-    background: none;
-    font-size: 1.8rem;
-    color: #999;
-    cursor: pointer;
-}
-
-    .btn-close-auth:hover {
-        color: #333;
+    .marketing-circle:hover {
+        transform: translateY(-10px);
+        background: var(--cafe-oscuro);
+        color: white;
     }
 
-.auth-input {
-    height: 50px;
-    border-radius: 12px;
-    border: 1px solid #e0e0e0;
-    padding: 10px 20px;
-    font-size: 1rem;
+/* ========================================================= */
+/* 5. DISEÑO DE TARJETAS (Precio en Esquina y Sin Bordes)   */
+/* ========================================================= */
+.product-card, .menu-card {
+    background: #ffffff;
+    border: none !important;
+    border-radius: 25px !important;
+    overflow: hidden;
+    transition: 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.04);
+    height: auto !important;
+    position: relative;
+    display: flex;
+    flex-direction: column;
 }
 
-.btn-auth-primary {
-    background: #2E7D32; /* Tu verde premium */
-    color: white;
-    border: none;
-    height: 55px;
-    border-radius: 50px;
-    font-weight: 700;
-    font-size: 1.1rem;
+    .product-card:hover, .menu-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 35px rgba(78, 52, 46, 0.15);
+    }
+
+/* Imagen Full-Bleed (Sin bordes internos) */
+.img-wrapper, .menu-img-wrapper {
+    height: 200px !important;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    padding: 0px !important;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid #F5F5F5;
+}
+
+.product-img, .menu-img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    transition: 0.5s;
+}
+
+.product-card:hover .product-img, .menu-card:hover .menu-img {
+    transform: scale(1.1);
+}
+
+.product-body, .menu-body {
+    padding: 15px 15px 25px 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    flex-grow: 1;
+}
+
+/* FIX: Precio flotante en la esquina superior izquierda */
+.price, .menu-item-price {
+    position: absolute !important;
+    top: 15px !important;
+    left: 15px !important;
+    z-index: 30 !important;
+    font-weight: 900 !important;
+    color: var(--verde-premium) !important;
+    font-size: 1.1rem !important;
+    background: rgba(232, 245, 233, 0.9) !important;
+    backdrop-filter: blur(4px);
+    padding: 5px 12px !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1) !important;
+    margin: 0 !important;
+}
+
+.btn-ver-menu {
+    color: var(--cafe-claro) !important;
+    font-weight: 800 !important;
+    text-transform: uppercase;
+    padding: 12px 25px;
+    border: 2px solid var(--cafe-claro);
+    border-radius: 10px;
+    transition: 0.3s ease;
+    display: inline-block;
+    background: transparent;
+    text-decoration: none !important;
+}
+
+    .btn-ver-menu:hover {
+        background-color: var(--cafe-claro) !important;
+        color: white !important;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(121, 85, 72, 0.4);
+    }
+
+/* ========================================================= */
+/* 6. CONTACTO Y MAPA (Rectangular 16:9)                    */
+/* ========================================================= */
+.map-card {
+    aspect-ratio: 16 / 9 !important;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    border-radius: 20px !important;
+    overflow: hidden;
+    box-shadow: var(--sombra-fuerte);
+    border: 6px solid white !important;
     transition: 0.3s;
 }
 
-    .btn-auth-primary:hover {
-        background: #1B5E20;
-        transform: translateY(-2px);
+.map-iframe {
+    width: 100% !important;
+    height: 100% !important;
+    border: none;
+    display: block;
+}
+
+.btn-whatsapp-footer {
+    background-color: #25D366;
+    color: white !important;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-weight: 700;
+    text-decoration: none !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: 0.3s;
+    box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+}
+
+/* ========================================================= */
+/* 7. PÁGINA DE MENÚ                                        */
+/* ========================================================= */
+.category-nav-container {
+    display: flex !important;
+    justify-content: center !important;
+    gap: 15px;
+    margin-bottom: 50px;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.btn-category-pill {
+    padding: 10px 25px;
+    border-radius: 50px;
+    border: 2px solid #E0E0E0;
+    background: white;
+    color: #757575;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+    .btn-category-pill.active {
+        background: var(--cafe-oscuro);
+        color: white;
+        border-color: var(--cafe-oscuro);
     }
 
-.nav-link-item {
-    color: #4E342E; /* O el color que est�s usando */
+.btn-add-full {
+    background: var(--verde-premium);
+    color: white !important;
+    border: none;
+    border-radius: 15px;
+    padding: 14px;
+    font-weight: 700;
+    width: 100%;
+    transition: 0.3s;
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* ========================================================= */
+/* 8. FOOTER (Ultra Slim y Horizontal)                      */
+/* ========================================================= */
+.footer-custom {
+    background-color: var(--cafe-oscuro);
+    padding: 0.8rem 0 !important;
+    margin-top: auto;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.footer-logo-text {
+    font-weight: 800;
+    color: white;
+    letter-spacing: 0.5px;
+}
+
+.footer-right-side {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 30px;
+}
+
+.footer-links {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 20px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+}
+
+    .footer-links a {
+        color: rgba(255, 255, 255, 0.6) !important;
+        text-decoration: none !important;
+        font-weight: 600 !important;
+        white-space: nowrap !important;
+        transition: 0.3s !important;
+    }
+
+        .footer-links a:hover {
+            color: var(--acento-naranja) !important;
+        }
+
+.footer-social {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 12px;
+}
+
+.social-icon {
+    color: var(--fondo-base);
+    font-size: 1rem;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     text-decoration: none;
-    font-weight: bold;
-    margin: 0 15px;
+}
+
+/* ========================================================= */
+/* 9. ASSETS Y ANIMACIONES                                  */
+/* ========================================================= */
+.badge-new {
+    position: absolute !important;
+    top: 10px !important;
+    right: 10px !important;
+    background-color: var(--acento-naranja);
+    color: white;
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 50px;
+    text-transform: uppercase;
+    z-index: 20 !important;
+}
+
+.fade-in {
+    animation: fadeIn ease 1s;
+}
+
+@keyframes fadeIn {
+    0% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 992px) {
+    .footer-content {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+
+    .footer-right-side {
+        flex-direction: column !important;
+        gap: 15px;
+    }
+}
+
+/* ========================================================= */
+/* 10. AUTENTICACIÓN (DISEÑO SPLIT - LOGIN Y REGISTRO)      */
+/* ========================================================= */
+
+.auth-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background-color: var(--blanco-puro);
+}
+
+/* --- LADO IZQUIERDO: BANNER (Igual al Login) --- */
+.auth-banner {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: white;
+}
+
+.register-bg {
+    /* Usamos el fondo verde oscuro que se ve en tu Login */
+    background: linear-gradient(rgba(46, 125, 50, 0.8), rgba(27, 94, 32, 0.9)), url('images/coffee.jpg') no-repeat center center;
+    background-size: cover;
+}
+
+.auth-banner-content {
+    position: relative;
+    z-index: 2;
+    padding: 60px;
+    text-align: center;
+    max-width: 500px;
+}
+
+.auth-logo-img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 4px solid white;
+    margin-bottom: 2rem;
+    box-shadow: var(--sombra-fuerte);
+}
+
+.auth-slogan {
+    font-size: 3rem;
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+}
+
+.auth-sub-slogan {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin-bottom: 2rem;
+}
+
+/* --- LADO DERECHO: FORMULARIO (Igual al Login) --- */
+.auth-form-side {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #fff;
+    padding: 40px;
+}
+
+.auth-form-wrapper {
+    width: 100%;
+    max-width: 450px;
+    padding: 40px;
+}
+
+.auth-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--texto-gris);
+    margin-bottom: 5px;
+}
+
+.auth-subtitle {
+    color: #888;
+    margin-bottom: 35px;
+    font-weight: 500;
+}
+
+/* Estilo de Inputs con Iconos */
+.input-group-custom {
+    display: flex;
+    align-items: center;
+    background: #F4F7F6;
+    border: 1px solid #E0E0E0;
+    border-radius: 12px;
+    padding: 5px 15px;
+    margin-bottom: 20px;
+    transition: 0.3s;
+}
+
+    .input-group-custom:focus-within {
+        border-color: var(--verde-premium);
+        background: white;
+        box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.1);
+    }
+
+    .input-group-custom i {
+        color: #B0BEC5;
+        font-size: 1.2rem;
+    }
+
+.auth-input {
+    border: none;
+    padding: 12px 15px;
+    flex: 1;
+    outline: none;
+    background: transparent;
+    font-size: 1rem;
+}
+
+/* Botón Verde Premium (Igual al de tu imagen de Login) */
+.btn-auth-submit {
+    background-color: var(--verde-premium) !important;
+    color: white !important;
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    width: 100%;
+    transition: 0.3s;
     text-transform: uppercase;
 }
 
-    .nav-link-item:hover {
-        color: #795548;
+    .btn-auth-submit:hover {
+        background-color: #1B5E20 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(46, 125, 50, 0.3);
     }
 
-    /* Esto hace que el link brille cuando est�s en esa p�gina */
-    .nav-link-item.active {
-        border-bottom: 2px solid #4E342E;
+.auth-link-highlight {
+    color: var(--verde-premium);
+    font-weight: 800;
+    text-decoration: none;
+}
+
+@media (max-width: 992px) {
+    .auth-banner {
+        display: none;
     }
+}
+/* ========================================================= */
+/* 11. MODAL PREMIUM: CORRECCIÓN DE ESPACIADO Y BOTONES     */
+/* ========================================================= */
+
+/* Cuadrícula de opciones con más espacio */
+.selection-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* Fuerza 3 columnas iguales */
+    gap: 12px; /* Aumentamos el espacio para que no se vea amontonado */
+    margin-top: 10px;
+}
+
+/* Ajuste del botón pill para que el texto no se pegue al borde */
+.btn-pill-option {
+    padding: 10px 5px; /* Más aire arriba y abajo */
+    font-size: 0.85rem;
+    border: 2px solid #F0F0F0;
+    border-radius: 12px;
+    background: #fff;
+    font-weight: 700;
+    color: #666;
+    transition: 0.3s;
+    white-space: nowrap; /* Evita que el texto se rompa en dos líneas */
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+    .btn-pill-option.active {
+        background-color: var(--cafe-oscuro) !important;
+        color: white !important;
+        border-color: var(--cafe-oscuro) !important;
+    }
+
+/* --- ESTILO PARA EL SELECTOR DE CANTIDAD --- */
+.quantity-box {
+    background: #F8F9FA;
+    padding: 12px 20px;
+    border-radius: 15px;
+    border: 1px solid #EEE;
+}
+
+.btn-qty {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%; /* Botones circulares */
+    border: 2px solid #DDD;
+    background: white;
+    color: var(--cafe-oscuro);
+    font-weight: 800;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.3s;
+}
+
+    .btn-qty:hover {
+        background: var(--cafe-oscuro);
+        color: white;
+        border-color: var(--cafe-oscuro);
+    }
+
+/* --- ESTILO PARA EL BOTÓN DE AGREGAR AL CARRITO --- */
+.btn-confirmar-compra {
+    background-color: var(--verde-premium) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 15px !important;
+    padding: 16px 25px !important;
+    font-weight: 800 !important;
+    font-size: 1.1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: 0.3s ease;
+    box-shadow: 0 4px 15px rgba(46, 125, 50, 0.2);
+}
+
+    .btn-confirmar-compra:hover {
+        transform: translateY(-3px);
+        background-color: #1B5E20 !important;
+        box-shadow: 0 8px 25px rgba(46, 125, 50, 0.3);
+    }
+
+/* Badge de precio dentro del botón */
+.price-badge-modal {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+}
+
+.btn-close-custom {
+    position: absolute; /* Para que flote sobre la imagen */
+    top: 15px;
+    right: 15px;
+    z-index: 100; /* Importante: para que quede por encima de todo */
+
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.2); /* Fondo semi-transparente */
+    backdrop-filter: blur(8px); /* Efecto vidrio */
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+    .btn-close-custom:hover {
+        background: rgba(255, 255, 255, 0.4);
+        transform: rotate(90deg) scale(1.1); /* Pequeño giro al pasar el mouse */
+    }
+
+.custom-select {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--cafe-oscuro);
+    background-color: #F8F9FA;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%234E342E' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 16px 12px;
+    border: 2px solid #EEE;
+    border-radius: 12px;
+    appearance: none; /* Quita el estilo por defecto de Windows/Mac */
+    transition: 0.3s;
+    cursor: pointer;
+}
+
+    .custom-select:focus {
+        border-color: var(--cafe-claro);
+        background-color: white;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(121, 85, 72, 0.1);
+    }
+
+.modal-label {
+    display: block;
+    font-weight: 800;
+    font-size: 0.8rem;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    margin-left: 5px;
+}
+/* ========================================================= */
+/* DISEÑO ESPECIAL PARA VISTA ADMIN                         */
+/* ========================================================= */
+
+/* Filtro de grises para productos sin stock */
+.menu-card.agotado .menu-img {
+    filter: grayscale(1) opacity(0.5);
+    transition: 0.3s;
+}
+
+/* Badge de stock para Admin */
+.stock-badge-admin {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    color: var(--cafe-oscuro);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 8px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+/* Botón de edición profesional */
+.btn-admin-edit {
+    background-color: white;
+    color: var(--cafe-oscuro);
+    border: 2px solid var(--cafe-oscuro);
+    border-radius: 12px;
+    padding: 10px;
+    font-weight: 700;
+    transition: 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+    .btn-admin-edit:hover {
+        background-color: var(--cafe-oscuro);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: var(--sombra-suave);
+    }
+
+/* Overlay de Agotado centrado */
+.sold-out-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(220, 53, 69, 0.9); /* Rojo semitransparente */
+    color: white;
+    padding: 5px 15px;
+    border-radius: 50px;
+    font-weight: 800;
+    font-size: 0.8rem;
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* --- WIDGETS DE ADMIN --- */
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.stat-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+/* --- TABLA PRO --- */
+.admin-table-container {
+    background: white;
+    border-radius: 25px;
+    overflow: hidden;
+}
+
+.table-row-hover:hover {
+    background-color: #FDFCF0;
+    transition: 0.2s;
+}
+
+.badge-category-admin {
+    background: #EEE;
+    color: #666;
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    border-radius: 50px;
+    font-weight: 700;
+}
+
+/* --- INDICADORES DE STOCK --- */
+.stock-indicator {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 0.8rem;
+}
+
+.stock-ok {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.stock-low {
+    background: #FFF3E0;
+    color: #E65100;
+}
+
+.stock-out {
+    background: #FFEBEE;
+    color: #C62828;
+}
+
+/* --- BUSCADOR --- */
+.search-box-admin {
+    background: white;
+    border: 1px solid #DDD;
+    border-radius: 50px;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+    .search-box-admin input {
+        border: none;
+        outline: none;
+        font-size: 0.9rem;
+    }
+
+/* --- BOTONES DE AJUSTE --- */
+.btn-adjust-plus {
+    background: #E8F5E9;
+    color: #2E7D32;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+}
+
+.btn-adjust-minus {
+    background: #FFEBEE;
+    color: #C62828;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+}

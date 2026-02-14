@@ -13,133 +13,85 @@ namespace CoffeeMil_project.Migrations
     [DbContext(typeof(AppDbContext))]
     partial class AppDbContextModelSnapshot : ModelSnapshot
     {
+        /// <summary>
+        /// Define la estructura completa del modelo de datos actual de Coffee M@il.
+        /// </summary>
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
+            // SECCIÓN 1: CONFIGURACIÓN DEL PROVEEDOR (SQL SERVER)
             modelBuilder
                 .HasAnnotation("ProductVersion", "9.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            // --- ENTIDAD: CatalogoProductos ---
+            // Almacena la oferta comercial de la cafetería
             modelBuilder.Entity("CoffeeM_il_project.Data.CatalogoProductos", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+            {
+                b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("int");
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                b.Property<string>("Categoria").IsRequired().HasColumnType("nvarchar(max)");
+                b.Property<string>("Descripcion").HasColumnType("nvarchar(max)");
+                b.Property<string>("Imagen").HasColumnType("nvarchar(max)");
+                b.Property<string>("Nombre").IsRequired().HasColumnType("nvarchar(max)");
+                b.Property<decimal>("Precio").HasColumnType("decimal(18,2)");
+                b.Property<int>("Stock").HasColumnType("int");
 
-                    b.Property<string>("Categoria")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                b.HasKey("Id");
+                b.ToTable("CatalogoProductos");
+            });
 
-                    b.Property<string>("Descripcion")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Imagen")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Nombre")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("Precio")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("Stock")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("CatalogoProductos");
-                });
-
+            // --- ENTIDAD: Pedido ---
+            // Registro histórico de transacciones
             modelBuilder.Entity("CoffeeM_il_project.Data.Pedido", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+            {
+                b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("int");
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                b.Property<DateTime>("Fecha").HasColumnType("datetime2");
+                b.Property<string>("ProductosResumen").IsRequired().HasColumnType("nvarchar(max)");
+                b.Property<decimal>("Total").HasColumnType("decimal(18,2)");
 
-                    b.Property<DateTime>("Fecha")
-                        .HasColumnType("datetime2");
+                b.HasKey("Id");
+                b.ToTable("Pedidos");
+            });
 
-                    b.Property<string>("ProductosResumen")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("Total")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Pedidos");
-                });
-
+            // --- ENTIDAD: Producto ---
+            // Representa los ítems configurados en el carrito/pedido actual
             modelBuilder.Entity("CoffeeM_il_project.Data.Producto", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+            {
+                b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("int");
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                b.Property<int>("Cantidad").HasColumnType("int");
+                b.Property<string>("Endulzante").IsRequired().HasColumnType("nvarchar(max)");
+                b.Property<string>("Nombre").IsRequired().HasColumnType("nvarchar(max)");
+                b.Property<decimal>("Precio").HasColumnType("decimal(18,2)");
+                b.Property<string>("Tamaño").IsRequired().HasColumnType("nvarchar(max)");
+                b.Property<string>("TipoLeche").HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Cantidad")
-                        .HasColumnType("int");
+                b.HasKey("Id");
+                b.ToTable("Productos");
+            });
 
-                    b.Property<string>("Endulzante")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Nombre")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("Precio")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("Tamaño")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("TipoLeche")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Productos");
-                });
-
+            // --- ENTIDAD: Usuario ---
+            // Gestión de accesos y perfiles
             modelBuilder.Entity("CoffeeM_il_project.Data.Usuario", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+            {
+                b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("int");
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                b.Property<string>("Correo").IsRequired().HasColumnType("nvarchar(max)");
+                b.Property<string>("Nombre").IsRequired().HasColumnType("nvarchar(max)");
+                b.Property<string>("Password").IsRequired().HasColumnType("nvarchar(max)");
+                b.Property<string>("Rol").IsRequired().HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Correo")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Nombre")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Password")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Rol")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Usuarios");
-                });
+                b.HasKey("Id");
+                b.ToTable("Usuarios");
+            });
 #pragma warning restore 612, 618
         }
     }

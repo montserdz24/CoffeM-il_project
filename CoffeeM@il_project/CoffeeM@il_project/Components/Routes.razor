@@ -1,9 +1,22 @@
-﻿<Router AppAssembly="typeof(Program).Assembly">
+﻿@* SECCIÓN 1: DEFINICIÓN DEL ENRUTADOR *@
+@* El Router escanea el ensamblado (Program) en busca de componentes que tengan la directiva @page *@
+<Router AppAssembly="typeof(Program).Assembly">
+
+    @* BLOQUE: RUTA ENCONTRADA (FOUND) *@
+    @* Se ejecuta cuando la URL ingresada por el usuario coincide con una página existente *@
     <Found Context="routeData">
-        @* Añadimos el modo interactivo aquí *@
+
+        @* SECCIÓN: RENDERIZADO DE VISTA Y LAYOUT *@
+        @* RouteView es el encargado de inyectar la página solicitada dentro del MainLayout *@
+        @* IMPORTANTE: El @rendermode="InteractiveServer" aquí asegura que todas las páginas 
+           hereden la capacidad de respuesta en tiempo real sin configurarlas una por una *@
         <RouteView RouteData="routeData"
                    DefaultLayout="typeof(Layout.MainLayout)"
                    @rendermode="InteractiveServer" />
+
+        @* MEJORA DE ACCESIBILIDAD *@
+        @* Mueve el foco del navegador al encabezado H1 tras cada navegación para lectores de pantalla *@
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
+
 </Router>

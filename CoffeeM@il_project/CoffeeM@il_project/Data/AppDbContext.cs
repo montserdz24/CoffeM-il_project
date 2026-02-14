@@ -2,19 +2,33 @@
 
 namespace CoffeeM_il_project.Data
 {
+    /// <summary>
+    /// Contexto de la base de datos: Define la conexión y las tablas disponibles en SQL Server.
+    /// </summary>
     public class AppDbContext : DbContext
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
+        // --- MAPEO DE TABLAS (DbSets) ---
+
+        // Tabla para el inventario maestro de productos disponibles
         public DbSet<CatalogoProductos> CatalogoProductos { get; set; } = default!;
+
+        // Tabla temporal para el procesamiento de ítems individuales
         public DbSet<Producto> Productos { get; set; } = default!;
+
+        // Tabla histórica de transacciones y logística de entregas
         public DbSet<Pedido> Pedidos { get; set; } = default!;
 
-        // 4. Nueva tabla para el Login
+        // Tabla de credenciales y perfiles de usuario para el sistema de Login
         public DbSet<Usuario> Usuarios { get; set; } = default!;
     }
 
-    // --- MODELOS DE DATOS EXISTENTES ---
+    // --- SECCIÓN: MODELOS DE DATOS (POCO Classes) ---
+
+    /// <summary>
+    /// Representa un ítem configurado dentro de un carrito de compras.
+    /// </summary>
     public class Producto
     {
         public int Id { get; set; }
@@ -26,6 +40,9 @@ namespace CoffeeM_il_project.Data
         public int Cantidad { get; set; }
     }
 
+    /// <summary>
+    /// Definición estructural de los productos en el catálogo maestro e inventario.
+    /// </summary>
     public class CatalogoProductos
     {
         public int Id { get; set; }
@@ -34,32 +51,37 @@ namespace CoffeeM_il_project.Data
         public decimal Precio { get; set; }
         public string? Imagen { get; set; }
         public string Categoria { get; set; } = string.Empty;
-        public int Stock { get; set; }
+        public int Stock { get; set; } // Control de existencias físicas
     }
 
+    /// <summary>
+    /// Registro final de una venta, incluyendo datos de envío y serialización de productos.
+    /// </summary>
     public class Pedido
     {
         public int Id { get; set; }
         public DateTime Fecha { get; set; }
         public decimal Total { get; set; }
 
-        // Columnas nuevas para separar la información en SQL
+        // Datos de logística y contacto del cliente
         public string ClienteNombre { get; set; } = string.Empty;
         public string Direccion { get; set; } = string.Empty;
         public string MetodoPago { get; set; } = string.Empty;
         public string Telefono { get; set; } = string.Empty;
 
-        // Aquí solo guardaremos la lista de cafés (ej: "1x Capuchino, 2x Latte")
+        // Almacena el desglose de productos como texto (ej: "1x Capuchino, 2x Latte")
         public string ProductosDetalle { get; set; } = string.Empty;
     }
 
-    // --- NUEVO MODELO PARA LOGIN ---
+    /// <summary>
+    /// Entidad para la gestión de acceso y roles (RBAC) en la aplicación.
+    /// </summary>
     public class Usuario
     {
         public int Id { get; set; }
         public string Nombre { get; set; } = string.Empty;
         public string Correo { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
-        public string Rol { get; set; } = "Cliente"; // "Admin" o "Cliente"
+        public string Password { get; set; } = string.Empty; // Almacena la credencial de acceso
+        public string Rol { get; set; } = "Cliente"; // Determina privilegios ("Admin" o "Cliente")
     }
 }

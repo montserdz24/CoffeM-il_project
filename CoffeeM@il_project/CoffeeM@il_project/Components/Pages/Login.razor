@@ -5,156 +5,225 @@
 @inject NavigationManager Nav
 @inject UserSession Session
 
-<div class="login-container">
-    <div class="login-card shadow-lg">
-        <div class="login-header">
-            <img src="images/coffee.jpg" class="login-logo" alt="Logo" />
-            <h3 class="fw-bold mt-3">¡Bienvenido de nuevo!</h3>
-            <p class="text-muted">Ingresa tus credenciales para continuar</p>
-        </div>
+<PageTitle>Iniciar Sesión - Coffee M@il</PageTitle>
 
-        <div class="login-body">
-            <div @onkeydown="@HandleKeyDown">
-                @* Campo: Correo *@
-                <div class="mb-3">
-                    <label class="form-label fw-bold">Correo Electrónico</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
-                        <input type="email"
-                               class="form-control"
-                               @bind="correo"
-                               placeholder="ejemplo@coffee.com"
-                               autocomplete="username" />
-                    </div>
-                </div>
+<div class="login-wrapper fade-in">
+    <div class="row g-0 h-100">
 
-                @* Campo: Contraseña *@
-                <div class="mb-4">
-                    <label class="form-label fw-bold">Contraseña</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
-                        <input type="password"
-                               class="form-control"
-                               @bind="password"
-                               placeholder="••••••••"
-                               autocomplete="current-password" />
+        @* --- SECCIÓN 1: PANEL VISUAL (BRANDING Y MARKETING) --- *@
+        @* Columna informativa visible únicamente en dispositivos medianos y grandes *@
+        <div class="col-md-6 d-none d-md-block">
+            <div class="login-banner">
+                @* Implementación de capa de degradado dinámico (Negro a Verde Premium) *@
+                <div class="banner-overlay">
+                    <div class="banner-content text-center px-5">
+                        <img src="images/coffee.jpg" class="banner-logo mb-4" alt="Logo Coffee Mail" />
+
+                        <h1 class="display-5 fw-bold text-white mb-3">Tu oficina,<br>tu energía.</h1>
+                        <p class="lead text-white-50">
+                            No dejes que la falta de cafeína detenga tus grandes ideas.
+                        </p>
+
+                        @* Indicador de prueba social (Social Proof) *@
+                        <div class="mt-5 text-white small opacity-75">
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <span class="ms-2">El favorito de las oficinas</span>
+                        </div>
                     </div>
                 </div>
             </div>
-
-            @if (!string.IsNullOrEmpty(errorMessage))
-            {
-                <div class="alert alert-danger py-2 mb-3 text-center small">
-                    <i class="bi bi-exclamation-triangle-fill me-2"></i> @errorMessage
-                </div>
-            }
-
-            <button class="btn btn-login-submit w-100 py-2 fw-bold" @onclick="VerificarUsuario" disabled="@isProcessing">
-                @if (isProcessing)
-                {
-                    <span class="spinner-border spinner-border-sm me-2"></span>
-                    <span>PROCESANDO...</span>
-                }
-                else
-                {
-                    <span>INICIAR SESIÓN</span>
-                }
-            </button>
         </div>
 
-        <div class="login-footer text-center mt-4">
-            <p class="small">
-                ¿No tienes cuenta?
-                <button class="btn btn-link p-0 fw-bold text-coffee" @onclick='() => Nav.NavigateTo("registro")' style="text-decoration: none;">
-                    Únete ahora
-                </button>
-            </p>
-            <button class="btn btn-link btn-sm text-muted" @onclick='() => Nav.NavigateTo("/")'>Volver al inicio</button>
+        @* --- SECCIÓN 2: INTERFAZ DE CAPTURA DE CREDENCIALES --- *@
+        <div class="col-md-6 bg-white">
+            <div class="login-form-container">
+                <div class="form-wrapper">
+
+                    @* Logotipo optimizado para resoluciones móviles *@
+                    <div class="text-center mb-4 d-md-none">
+                        <img src="images/coffee.jpg" class="mobile-logo" alt="Logo" />
+                    </div>
+
+                    <h2 class="fw-bold text-dark mb-2">¡Hola de nuevo! 👋</h2>
+                    <p class="text-muted mb-4">Ingresa tus credenciales para continuar.</p>
+
+                    @* --- BLOQUE DE NOTIFICACIÓN DE ERRORES --- *@
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger d-flex align-items-center small py-2" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <div>@errorMessage</div>
+                        </div>
+                    }
+
+                    @* Gestión de eventos de teclado (Enter Key) para mejorar la UX *@
+                    <div @onkeydown="@HandleKeyDown">
+                        @* Captura de identificador de usuario (Correo) *@
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-secondary">CORREO ELECTRÓNICO</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted">
+                                    <i class="bi bi-envelope"></i>
+                                </span>
+                                <input type="email" class="form-control bg-light border-start-0 py-3"
+                                       placeholder="ejemplo@coffee.com"
+                                       @bind="correo"
+                                       autocomplete="username" />
+                            </div>
+                        </div>
+
+                        @* Captura de secreto (Contraseña) *@
+                        <div class="mb-2">
+                            <label class="form-label fw-bold small text-secondary">CONTRASEÑA</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted">
+                                    <i class="bi bi-lock"></i>
+                                </span>
+                                <input type="password" class="form-control bg-light border-start-0 py-3"
+                                       placeholder="••••••••"
+                                       @bind="password"
+                                       autocomplete="current-password" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end mb-4">
+                        <a href="#" class="text-decoration-none small text-muted hover-underline">¿Olvidaste tu contraseña?</a>
+                    </div>
+
+                    @* --- ACCIÓN PRINCIPAL: DISPARADOR DE VALIDACIÓN --- *@
+                    <button class="btn-login-green w-100 mb-4" @onclick="VerificarUsuario" disabled="@isProcessing">
+                        @if (isProcessing)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                            <span>PROCESANDO...</span>
+                        }
+                        else
+                        {
+                            <span>INICIAR SESIÓN</span>
+                        }
+                    </button>
+
+                    @* Enlaces de navegación secundaria (Registro e Inicio) *@
+                    <div class="text-center">
+                        <span class="text-muted">¿Aún no tienes cuenta?</span>
+                        <button class="btn btn-link fw-bold text-success ms-1 text-decoration-none p-0 border-0 align-baseline"
+                                @onclick='() => Nav.NavigateTo("registro")'>
+                            Únete ahora
+                        </button>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button class="btn btn-link btn-sm text-muted text-decoration-none" @onclick='() => Nav.NavigateTo("/")'>← Volver al inicio</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
 
 <style>
-    .login-container {
-        min-height: 80vh;
+    /* Estilos encapsulados para la estética de autenticación */
+    .login-wrapper {
+        min-height: calc(100vh - 80px);
+        background-color: white;
+        overflow: hidden;
+    }
+
+    .login-banner {
+        background-image: url('https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=2071&auto=format&fit=crop');
+        background-size: cover;
+        background-position: center;
+        height: 100%;
+        min-height: 85vh;
+        position: relative;
+    }
+
+    .banner-overlay {
+        background: linear-gradient(135deg, rgba(20, 20, 20, 0.85) 0%, rgba(46, 125, 50, 0.8) 100%);
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
         display: flex;
         align-items: center;
         justify-content: center;
-        background-color: #fdfcf0;
     }
 
-    .login-card {
-        background: white;
-        padding: 2.5rem;
-        border-radius: 30px;
-        width: 100%;
-        max-width: 450px;
-        border: none;
-    }
-
-    .login-header {
-        text-align: center;
-        margin-bottom: 2rem;
-    }
-
-    .login-logo {
-        width: 80px;
-        height: 80px;
+    .banner-logo {
+        width: 90px;
+        height: 90px;
         border-radius: 50%;
-        object-fit: cover;
-        border: 3px solid #4E342E;
+        border: 4px solid rgba(255,255,255,0.9);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
     }
 
-    .login-header h3 {
-        color: #4E342E;
+    .login-form-container {
+        height: 100%;
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
     }
 
-    .text-coffee {
-        color: #4E342E;
+    .form-wrapper {
+        width: 100%;
+        max-width: 380px;
     }
 
-    .btn-login-submit {
-        background-color: #4E342E;
+    .btn-login-green {
+        background-color: #2E7D32;
         color: white;
+        padding: 14px;
         border-radius: 12px;
-        transition: 0.3s;
+        font-weight: 700;
         border: none;
+        transition: all 0.3s ease;
     }
 
-        .btn-login-submit:hover {
-            background-color: #3e2723;
+        .btn-login-green:hover {
+            background-color: #1b5e20;
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(78, 52, 46, 0.3);
         }
-
-    .form-control:focus {
-        border-color: #4E342E;
-        box-shadow: 0 0 0 0.25rem rgba(78, 52, 46, 0.1);
-    }
 </style>
 
 @code {
+    // --- SECCIÓN A: PROPIEDADES DE MODELO Y CONTROL ---
     private string correo = "";
     private string password = "";
     private string errorMessage = "";
     private bool isProcessing = false;
 
+    // --- SECCIÓN B: CICLO DE VIDA Y REDIRECCIONAMIENTO PREVENTIVO ---
     protected override void OnInitialized()
     {
-        // Redirigir si ya está logueado
+        // Evita que un usuario ya autenticado acceda nuevamente al formulario de login
         if (Session.EstaLogueado) Nav.NavigateTo("menu");
     }
 
+    // --- SECCIÓN C: GESTIÓN DE EVENTOS DE ENTRADA ---
     private async Task HandleKeyDown(KeyboardEventArgs e)
     {
+        // Permite la ejecución de la validación al presionar la tecla Enter
         if (e.Key == "Enter") await VerificarUsuario();
     }
 
+    // --- SECCIÓN D: PROCESAMIENTO DE AUTENTICACIÓN (QUERY SQL) ---
+    /// <summary>
+    /// Realiza la consulta asíncrona a la base de datos para validar credenciales y establecer sesión.
+    /// </summary>
     private async Task VerificarUsuario()
     {
+        // Validación de integridad de campos
         if (string.IsNullOrWhiteSpace(correo) || string.IsNullOrWhiteSpace(password))
         {
-            errorMessage = "Por favor, completa todos los campos.";
+            errorMessage = "Completa los campos vacíos.";
             return;
         }
 
@@ -163,30 +232,27 @@
 
         try
         {
-            // Búsqueda en la base de datos
+            // Ejecución de consulta de coincidencia en la tabla Usuarios
             var user = await Db.Usuarios
                 .FirstOrDefaultAsync(u => u.Correo == correo && u.Password == password);
 
             if (user != null)
             {
-                // Si el nombre es NULL en la BD, usamos el correo como nombre temporal
+                // Configuración de la identidad de sesión global
                 string nombreParaMostrar = !string.IsNullOrEmpty(user.Nombre) ? user.Nombre : user.Correo;
-
-                // Guardamos en la sesión: Nombre, Email y Rol
                 Session.Login(nombreParaMostrar, user.Correo, user.Rol);
 
-                // Navegamos al menú
+                // Redireccionamiento al flujo principal de compra
                 Nav.NavigateTo("menu");
             }
             else
             {
-                errorMessage = "Correo o contraseña incorrectos.";
+                errorMessage = "Credenciales incorrectas.";
             }
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            errorMessage = "Error al conectar con la base de datos.";
-            Console.WriteLine(ex.Message);
+            errorMessage = "Error de conexión con el servidor de datos.";
         }
         finally
         {

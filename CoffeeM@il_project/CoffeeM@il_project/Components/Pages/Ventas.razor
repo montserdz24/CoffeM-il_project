@@ -4,13 +4,18 @@
 @inject AppDbContext Db
 
 <div class="container mt-5">
+    @* SECCIÓN 1: CABECERA Y MÉTRICAS DE RENDIMIENTO *@
+    @* Presenta el resumen financiero global calculado dinámicamente desde la base de datos *@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 style="color: #4E342E; font-weight: 800;">📈 Historial de Ventas</h2>
         <div class="bg-success text-white p-3 rounded-pill shadow-sm">
+            @* Cálculo reactivo del acumulado total de ventas *@
             <span class="fw-bold">Ingresos Totales: $@TotalGeneral.ToString("N2")</span>
         </div>
     </div>
 
+    @* SECCIÓN 2: TABLA DE AUDITORÍA DE TRANSACCIONES *@
+    @* Estructura de datos optimizada para la lectura de múltiples campos logísticos *@
     <div class="card border-0 shadow-sm" style="border-radius: 20px; overflow: hidden;">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -26,14 +31,17 @@
                     </tr>
                 </thead>
                 <tbody>
+                    @* SECCIÓN 3: MANEJO DE ESTADOS DE DATOS *@
                     @if (ListaPedidos == null || !ListaPedidos.Any())
                     {
+                        @* Renderizado preventivo para colecciones vacías *@
                         <tr>
                             <td colspan="7" class="text-center p-5 text-muted">No hay ventas registradas aún.</td>
                         </tr>
                     }
                     else
                     {
+                        @* SECCIÓN 4: ITERACIÓN Y MAPEADO DE REGISTROS *@
                         @foreach (var pedido in ListaPedidos)
                         {
                             <tr>
@@ -47,11 +55,13 @@
                                     @pedido.Direccion
                                 </td>
                                 <td class="text-center">
+                                    @* Aplicación de lógica de colores para identificación rápida de flujo de caja *@
                                     <span class="badge rounded-pill @(GetBadgeColor(pedido.MetodoPago))" style="padding: 8px 12px;">
                                         @pedido.MetodoPago
                                     </span>
                                 </td>
                                 <td class="small">
+                                    @* Visualización de la cadena serializada de productos comprados *@
                                     <span class="text-muted">@pedido.ProductosDetalle</span>
                                 </td>
                                 <td class="text-end pe-4 fw-bold text-success" style="font-size: 1.1rem;">
@@ -67,16 +77,26 @@
 </div>
 
 @code {
+    // --- SECCIÓN A: PROPIEDADES DE MODELADO DE DATOS ---
     private List<Pedido> ListaPedidos = new();
+
+    // Propiedad calculada que suma el campo Total de todos los objetos en la lista
     private decimal TotalGeneral => ListaPedidos.Sum(p => p.Total);
 
+    // --- SECCIÓN B: CICLO DE VIDA Y ACCESO A DATOS ---
+    /// <summary>
+    /// Recupera la colección completa de pedidos desde SQL Server ordenados por cronología inversa.
+    /// </summary>
     protected override async Task OnInitializedAsync()
     {
-        // Traemos la lista directamente de SQL
+        // Ejecución de consulta asíncrona mediante Entity Framework Core
         ListaPedidos = await Db.Pedidos.OrderByDescending(p => p.Fecha).ToListAsync();
     }
 
-    // Lógica para los colores de las etiquetas de pago
+    // --- SECCIÓN C: LÓGICA DE INTERFAZ (UI HELPERS) ---
+    /// <summary>
+    /// Determina la clase CSS de Bootstrap basada en el método de pago para mejorar la legibilidad visual.
+    /// </summary>
     private string GetBadgeColor(string metodo)
     {
         return metodo switch

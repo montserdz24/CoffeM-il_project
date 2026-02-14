@@ -1,11 +1,28 @@
-﻿@using System.Net.Http
+﻿@* --- SECCIÓN 1: LIBRERÍAS ESTÁNDAR DE .NET --- *@
+@* Proporcionan herramientas para peticiones HTTP y manejo de JSON *@
+@using System.Net.Http
 @using System.Net.Http.Json
+
+@* --- SECCIÓN 2: NÚCLEO DE BLAZOR --- *@
+@* Habilitan componentes de formularios, enrutamiento y eventos web *@
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Components.Routing
 @using Microsoft.AspNetCore.Components.Web
+
+@* SECCIÓN: CONFIGURACIÓN DE RENDERIZADO *@
+@* Permite definir si los componentes serán estáticos o interactivos (Server/WebAssembly) *@
 @using static Microsoft.AspNetCore.Components.Web.RenderMode
+
+@* SECCIÓN: OPTIMIZACIÓN Y JS INTEROP *@
+@* Habilita la virtualización de listas largas y la comunicación con JavaScript *@
 @using Microsoft.AspNetCore.Components.Web.Virtualization
 @using Microsoft.JSInterop
+
+@* --- SECCIÓN 3: ESPACIOS DE NOMBRE DEL PROYECTO --- *@
+@* Hace que los componentes y la lógica de Coffee M@il sean visibles en toda la app *@
 @using CoffeeM_il_project
 @using CoffeeM_il_project.Components
+
+@* SECCIÓN: LIBRERÍAS DE TERCEROS *@
+@* Integración de BlazorBootstrap para el uso de componentes UI (Modales, Tablas, etc.) *@
 @using BlazorBootstrap

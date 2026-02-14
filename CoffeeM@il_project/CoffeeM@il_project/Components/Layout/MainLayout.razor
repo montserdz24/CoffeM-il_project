@@ -1,15 +1,47 @@
 ﻿@inherits LayoutComponentBase
 
 <div class="page">
-    @* El NavMenu ahora vive arriba de todo *@
+    @* SECCIÓN: ENCABEZADO DE NAVEGACIÓN *@
     <header class="top-nav-container">
         <NavMenu />
     </header>
 
+    @* SECCIÓN: CONTENEDOR PRINCIPAL DE CUERPO DINÁMICO *@
     <main>
-     
-        <article class="content px-4">
+        <article class="content">
             @Body
         </article>
     </main>
+
+    @* SECCIÓN: PIE DE PÁGINA (DISEÑO HORIZONTAL) *@
+    <footer class="footer-custom">
+        <div class="container">
+            <div class="footer-content">
+
+                @* BLOQUE: IDENTIDAD DE MARCA Y COPYRIGHT *@
+                <div class="footer-brand">
+                    <span class="footer-logo-text">Coffee M@il</span>
+                    <span class="copyright-text">© 2026</span>
+                </div>
+
+                @* BLOQUE: NAVEGACIÓN SECUNDARIA Y ENLACES EXTERNOS *@
+                <div class="footer-right-side">
+                    @* Enlaces de utilidad con visibilidad responsiva *@
+                    <div class="footer-links d-none d-md-flex">
+                        <a href="#">Privacidad</a>
+                        <a href="#">Términos</a>
+                        <a href="#">Soporte</a>
+                    </div>
+
+                    @* Acceso a perfiles de redes sociales *@
+                    <div class="footer-social">
+                        <a href="#" class="social-icon"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="social-icon"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="bi bi-twitter-x"></i></a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </footer>
 </div>
